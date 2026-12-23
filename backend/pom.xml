@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.hotelcore</groupId>
+    <artifactId>hotelcore</artifactId>
+    <version>0.1.0</version>
+    <name>hotelcore</name>
+    <description>HotelCore - He thong quan ly khach san va dat phong (DT07)</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+        <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+        <!-- Flyway: tu chay database/migrations khi khoi dong -->
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
+        <!-- Chi dung BCrypt de bam mat khau (khong keo ca Spring Security) -->
+        <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-crypto</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <!-- Nguon duy nhat cua giao dien va migration nam o thu muc frontend/ va database/migrations/ cua repo -->
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource><directory>../frontend</directory><targetPath>static</targetPath></resource>
+            <resource><directory>../database/migrations</directory><targetPath>db/migration</targetPath></resource>
+            <!-- Bộ dữ liệu mẫu: demo (nhỏ) hoặc team (dữ liệu của nhóm), chọn bằng SEED_PROFILE; thư mục raw không đóng gói -->
+            <resource>
+                <directory>../database/seed</directory><targetPath>db/seed</targetPath>
+                <includes><include>demo/**</include><include>team/**</include></includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Cho phep chay tren JDK moi hon (vi du JDK 26) khi ByteBuddy chua ho tro chinh thuc -->
+                    <jvmArguments>-Dnet.bytebuddy.experimental=true</jvmArguments>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
