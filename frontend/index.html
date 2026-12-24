@@ -116,6 +116,7 @@
   .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
   .toolbar select, .toolbar input[type=text]{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-900);font-size:13.5px;font-family:inherit;}
   .toolbar input[type=text]{min-width:220px;}
+  .flabel{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;}
 
   .statrow{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(36,20,7,.05),0 10px 24px -16px rgba(36,20,7,.2);margin-bottom:18px;overflow:hidden;}
   .statrow .stat{flex:1;padding:18px 20px;position:relative;}
@@ -370,7 +371,8 @@
           <h1 class="pagetitle">Đặt phòng của tôi</h1>
           <p class="pagesub">Theo dõi trạng thái các lượt đặt phòng của bạn.</p>
           <div class="toolbar">
-            <select id="fmStatus" onchange="renderMyBookings()"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="CHECKED_IN">Đã nhận phòng</option><option value="COMPLETED">Đã trả phòng</option><option value="CANCELLED">Đã huỷ</option><option value="NO_SHOW">Không đến</option></select>
+            <input type="text" id="fmSearch" placeholder="Tìm mã đặt hoặc phòng..." oninput="renderMyBookings()"><select id="fmStatus" onchange="renderMyBookings()"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="CHECKED_IN">Đã nhận phòng</option><option value="COMPLETED">Đã trả phòng</option><option value="CANCELLED">Đã huỷ</option><option value="NO_SHOW">Không đến</option></select>
+            <label class="flabel muted">Nhận phòng từ <input type="date" id="fmFrom" onchange="renderMyBookings()"></label><label class="flabel muted">đến <input type="date" id="fmTo" onchange="renderMyBookings()"></label><button class="btn btn-ghost" onclick="clearMyFilter()">Xóa lọc</button>
             <span class="muted" id="liveK" style="font-size:12.5px;"></span>
           </div>
           <div class="card"><div class="scrollx"><table>
@@ -467,12 +469,12 @@
         <section class="tab-a" id="tab-a-bookings" style="display:none;">
           <div class="eyebrow">GIAO DỊCH ĐẶT PHÒNG</div>
           <h1 class="pagetitle">Đặt phòng</h1>
-          <p class="pagesub">Xác nhận, nhận phòng, trả phòng hoặc huỷ đặt phòng. Hiển thị 100 phiếu mới nhất; tìm theo mã phiếu hoặc tên khách để xem phiếu cũ hơn.</p>
+          <p class="pagesub">Xác nhận, nhận phòng, trả phòng hoặc huỷ đặt phòng. Hiển thị 100 phiếu mới nhất; dùng ô tìm kiếm hoặc bộ lọc (trạng thái, ngày nhận phòng) để xem phiếu cũ hơn.</p>
           <div class="toolbar">
-            <select id="fbStatus" onchange="onBookingFilter()"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="CHECKED_IN">Đã nhận phòng</option><option value="COMPLETED">Đã trả phòng</option><option value="CANCELLED">Đã huỷ</option><option value="NO_SHOW">Không đến</option></select>
+            <input type="text" id="fbSearch" placeholder="Tìm mã phiếu hoặc tên khách..." oninput="onBookingSearch()"><select id="fbStatus" onchange="onBookingFilter()"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="CHECKED_IN">Đã nhận phòng</option><option value="COMPLETED">Đã trả phòng</option><option value="CANCELLED">Đã huỷ</option><option value="NO_SHOW">Không đến</option></select>
             <select id="fbPay" onchange="onBookingFilter()"><option value="">Tất cả thanh toán</option><option value="UNPAID">Chưa thanh toán</option><option value="PARTIAL">Thanh toán một phần</option><option value="PAID">Đã thanh toán</option></select>
             <select id="fbBranch" onchange="onBookingFilter()"><option value="">Tất cả chi nhánh</option></select>
-            <button class="btn btn-ghost" onclick="clearBookingFilter()">Xóa lọc</button>
+            <label class="flabel muted">Nhận phòng từ <input type="date" id="fbFrom" onchange="onBookingFilter()"></label><label class="flabel muted">đến <input type="date" id="fbTo" onchange="onBookingFilter()"></label><button class="btn btn-ghost" onclick="clearBookingFilter()">Xóa lọc</button>
             <span class="muted" id="liveA" style="font-size:12.5px;"></span>
           </div>
           <div class="card"><div class="scrollx"><table>
@@ -800,13 +802,17 @@ async function refreshCustomer() {
   try { myBookings = await api("GET", "/api/bookings/mine"); renderMyBookings(); } catch (e) { fail(e); }
   if ($("fCheckin").value && $("fCheckout").value) await filterRooms();
 }
+function myFilterActive() { return !!($("fmStatus").value || $("fmSearch").value.trim() || $("fmFrom").value || $("fmTo").value); }
+function clearMyFilter() { ["fmStatus", "fmSearch", "fmFrom", "fmTo"].forEach(id => $(id).value = ""); renderMyBookings(); }
 function renderMyBookings() {
-  const fs = $("fmStatus").value, mine = myBookings.filter(b => !fs || b.status === fs);
-  $("liveK").textContent = "Hiển thị " + mine.length + (fs ? " / " + myBookings.length : "") + " lượt · tự động cập nhật mỗi 3 giây";
+  const fs = $("fmStatus").value, qq = ($("fmSearch").value || "").trim().toLowerCase(), df = $("fmFrom").value, dt = $("fmTo").value;
+  const mine = myBookings.filter(b => (!fs || b.status === fs) && (!df || b.checkin >= df) && (!dt || b.checkin <= dt)
+    && (!qq || (b.code + " " + b.rooms).toLowerCase().includes(qq)));
+  $("liveK").textContent = "Hiển thị " + mine.length + (myFilterActive() ? " / " + myBookings.length : "") + " lượt · tự động cập nhật mỗi 3 giây";
   $("myBookingsBody").innerHTML = mine.map(b => `
     <tr><td>${esc(b.code)}</td><td>${esc(b.rooms)}</td><td>${fmtDate(b.checkin)}</td><td>${fmtDate(b.checkout)}</td><td>${fmtVND(b.total)}</td><td>${badge(RES_VN[b.status])}</td>
     <td>${b.status === "PENDING" || b.status === "CONFIRMED" ? `<button class="btn btn-sm" onclick="changeDates(${b.reservationId},'${esc(b.code)}','${b.checkin}','${b.checkout}')">Đổi ngày</button> <button class="btn btn-sm btn-ghost" onclick="cancelMy(${b.reservationId},'${esc(b.code)}')">Huỷ</button>` : ""}</td></tr>`).join("")
-    || `<tr><td colspan="7" class="muted">${$("fmStatus").value ? "Không có lượt đặt nào phù hợp với bộ lọc." : "Bạn chưa có lượt đặt phòng nào."}</td></tr>`;
+    || `<tr><td colspan="7" class="muted">${myFilterActive() ? "Không có lượt đặt nào phù hợp với bộ lọc." : "Bạn chưa có lượt đặt phòng nào."}</td></tr>`;
 }
 async function cancelMy(id, code) {
   if (!confirm("Huỷ đặt phòng " + code + "?")) return;
@@ -818,7 +824,7 @@ async function cancelMy(id, code) {
 async function refreshAdmin(silent) {
   try {
     const q = ($("adminQuickSearch").value || "").trim(), qs = q ? "&q=" + encodeURIComponent(q) : "";
-    const [ov, rooms, cus, bks] = await Promise.all([api("GET", "/api/admin/overview"), api("GET", "/api/admin/rooms"), api("GET", "/api/admin/customers?limit=100" + qs), api("GET", "/api/admin/bookings?limit=" + (bookingFilterActive() ? 500 : 100) + qs)]);
+    const [ov, rooms, cus, bks] = await Promise.all([api("GET", "/api/admin/overview"), api("GET", "/api/admin/rooms"), api("GET", "/api/admin/customers?limit=100" + qs), api("GET", "/api/admin/bookings?limit=" + bookingLimit() + bookingQuery(qs))]);
     adminRooms = rooms; adminCustomers = cus; adminBookings = bks;
     renderOverview(ov); renderRoomsAdmin(); drawCustomers(); renderBookingsAdmin();
     liveOk();
@@ -863,16 +869,28 @@ function drawCustomers() {
     <td><button class="btn btn-sm" onclick="toast('Hồ sơ ${esc(c.fullName)}: ${esc(c.code)}')">Chi tiết</button></td></tr>`).join("")
     || `<tr><td colspan="6" class="muted">Không tìm thấy khách hàng phù hợp.</td></tr>`;
 }
-function bookingFilterActive() { return !!($("fbStatus").value || $("fbPay").value || $("fbBranch").value); }
+function bookingFilterActive() { return !!($("fbStatus").value || $("fbPay").value || $("fbBranch").value || $("fbSearch").value.trim() || $("fbFrom").value || $("fbTo").value); }
+function bookingLimit() { return bookingFilterActive() ? 500 : 100; }
+// tham số gửi lên máy chủ: tìm kiếm, trạng thái, khoảng ngày nhận phòng (thanh toán và chi nhánh lọc ngay trên trang)
+function bookingQuery(quickQs) {
+  const p = [], q = ($("fbSearch").value || "").trim();
+  if (q) p.push("q=" + encodeURIComponent(q));
+  if ($("fbStatus").value) p.push("status=" + $("fbStatus").value);
+  if ($("fbFrom").value) p.push("from=" + $("fbFrom").value);
+  if ($("fbTo").value) p.push("to=" + $("fbTo").value);
+  return (q ? "" : quickQs) + (p.length ? "&" + p.join("&") : "");
+}
+let bkTimer = null;
+function onBookingSearch() { clearTimeout(bkTimer); bkTimer = setTimeout(refreshAdmin, 300); }
 function filteredAdminBookings() {
   const s = $("fbStatus").value, p = $("fbPay").value, h = $("fbBranch").value;
   return adminBookings.filter(b => (!s || b.status === s) && (!p || b.paymentStatus === p) && (!h || String(b.hotelId) === h));
 }
-function onBookingFilter() { refreshAdmin(); }
-function clearBookingFilter() { ["fbStatus", "fbPay", "fbBranch"].forEach(id => $(id).value = ""); refreshAdmin(); }
+function onBookingFilter() { $("fbTo").min = $("fbFrom").value || ""; $("fbFrom").max = $("fbTo").value || ""; refreshAdmin(); }
+function clearBookingFilter() { ["fbStatus", "fbPay", "fbBranch", "fbSearch", "fbFrom", "fbTo"].forEach(id => $(id).value = ""); $("fbTo").min = ""; $("fbFrom").max = ""; refreshAdmin(); }
 function renderBookingsAdmin() {
   const list = filteredAdminBookings();
-  $("liveA").textContent = "Hiển thị " + list.length + (bookingFilterActive() ? " / " + adminBookings.length : "") + " phiếu · tự động cập nhật mỗi 3 giây";
+  $("liveA").textContent = "Hiển thị " + list.length + (list.length !== adminBookings.length ? " / " + adminBookings.length : "") + " phiếu" + (adminBookings.length >= bookingLimit() ? " (giới hạn " + bookingLimit() + " phiếu mới nhất)" : "") + " · tự động cập nhật mỗi 3 giây";
   $("bookingsAdminBody").innerHTML = list.map(b => {
     const unpaid = b.status !== "CANCELLED" && b.status !== "COMPLETED" && b.paid < b.payable;
     let a = "";
