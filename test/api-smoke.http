@@ -97,3 +97,111 @@ Content-Type: application/json
 ### 15. Tìm phòng trống theo đường dẫn của đặc tả
 GET {{base}}/api/v1/hotels/1/availability?checkIn=2027-04-01&checkOut=2027-04-03&guests=2
 Authorization: Bearer {{tokenKhach}}
+
+### ===== Phân quyền 4 vai trò, báo cáo, danh mục, dịch vụ, cổng Quản trị =====
+### 16. Đăng nhập một cửa: không cần portal, vai trò do máy chủ quyết định (mật khẩu Demo@123).
+### Tên đăng nhập viết đầy đủ (nv2@hoteldt07.vn) hoặc viết tắt: tên@nhanvien (Quản lý, Lễ tân), tên@quantri (Quản trị)
+# @name loginManager
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "nv2@nhanvien", "password": "Demo@123"}
+
+###
+@tokenManager = {{loginManager.response.body.token}}
+
+###
+# @name loginLetan
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "nv5@nhanvien", "password": "Demo@123"}
+
+###
+@tokenLetan = {{loginLetan.response.body.token}}
+
+### 17. Báo cáo doanh thu theo tháng (Quản lý được; Lễ tân phải 403)
+GET {{base}}/api/v1/admin/reports/revenue?from=2026-01-01&to=2026-12-31&groupBy=month
+Authorization: Bearer {{tokenManager}}
+
+###
+GET {{base}}/api/v1/admin/reports/revenue?from=2026-01-01&to=2026-12-31&groupBy=month
+Authorization: Bearer {{tokenLetan}}
+
+### 18. Báo cáo công suất phòng
+GET {{base}}/api/v1/admin/reports/occupancy?from=2026-11-01&to=2026-11-30
+Authorization: Bearer {{tokenManager}}
+
+### 19. Danh mục: Lễ tân xem được (200), sửa phải 403
+GET {{base}}/api/v1/admin/hotels
+Authorization: Bearer {{tokenLetan}}
+
+###
+POST {{base}}/api/v1/admin/room-types
+Authorization: Bearer {{tokenLetan}}
+Content-Type: application/json
+
+{"hotelId": "1", "name": "Thử", "capacity": "2", "basePrice": "500000"}
+
+### 20. Quản lý thêm bảng giá (trùng khoảng ngày cùng loại phòng: 409 RATE_PLAN_OVERLAP)
+POST {{base}}/api/v1/admin/rate-plans
+Authorization: Bearer {{tokenManager}}
+Content-Type: application/json
+
+{"roomTypeId": "1", "planName": "Mùa hè", "price": "1800000", "validFrom": "2027-06-01", "validTo": "2027-08-31"}
+
+### 21. Hóa đơn và dịch vụ phát sinh (thay ID bằng phiếu đang CHECKED_IN cùng khách sạn với nhân viên)
+GET {{base}}/api/v1/admin/bookings/ID/bill
+Authorization: Bearer {{tokenLetan}}
+
+###
+GET {{base}}/api/v1/admin/services?hotelId=5
+Authorization: Bearer {{tokenLetan}}
+
+###
+POST {{base}}/api/v1/admin/bookings/ID/services
+Authorization: Bearer {{tokenLetan}}
+Content-Type: application/json
+
+{"serviceId": 1, "quantity": 2, "note": "Giặt hai kg"}
+
+### 22. Quản trị: đăng nhập bằng tên@quantri (nv1@nhanvien sẽ bị từ chối 401, vì nv1 là Quản trị)
+# @name loginSystem
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "nv1@quantri", "password": "Demo@123"}
+
+###
+@tokenSystem = {{loginSystem.response.body.token}}
+
+###
+GET {{base}}/api/v1/admin/system/accounts?role=RECEPTIONIST&limit=20
+Authorization: Bearer {{tokenSystem}}
+
+###
+GET {{base}}/api/v1/admin/system/logs?limit=50
+Authorization: Bearer {{tokenSystem}}
+
+###
+GET {{base}}/api/v1/admin/system/roles
+Authorization: Bearer {{tokenSystem}}
+
+### 23. Sao lưu bằng pg_dump (cần pg_dump trong PATH hoặc biến môi trường PG_BIN)
+GET {{base}}/api/v1/admin/system/backups/status
+Authorization: Bearer {{tokenSystem}}
+
+###
+POST {{base}}/api/v1/admin/system/backups
+Authorization: Bearer {{tokenSystem}}
+Content-Type: application/json
+
+{"note": "Sao lưu thử"}
+
+###
+GET {{base}}/api/v1/admin/system/backups
+Authorization: Bearer {{tokenSystem}}
+
+### 24. Quản lý gọi API hệ thống (phải 403)
+GET {{base}}/api/v1/admin/system/logs
+Authorization: Bearer {{tokenManager}}

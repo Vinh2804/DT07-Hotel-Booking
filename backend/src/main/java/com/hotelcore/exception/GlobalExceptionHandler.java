@@ -40,6 +40,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex) {
         String detail = String.valueOf(ex.getMostSpecificCause().getMessage());
+        if (detail.contains("excl_rate_plans_overlap")) {
+            return build(HttpStatus.CONFLICT, "RATE_PLAN_OVERLAP", "Khoảng ngày của bảng giá trùng với bảng giá khác của cùng loại phòng");
+        }
+        if (detail.contains("uq_services_name")) {
+            return build(HttpStatus.CONFLICT, "DUPLICATE_SERVICE", "Tên dịch vụ đã có trong khách sạn này");
+        }
+        if (detail.contains("hotels_hotel_code_key")) {
+            return build(HttpStatus.CONFLICT, "DUPLICATE_HOTEL_CODE", "Mã khách sạn đã tồn tại");
+        }
+        if (detail.contains("uq_room_types_name")) {
+            return build(HttpStatus.CONFLICT, "DUPLICATE_ROOM_TYPE", "Tên loại phòng đã có trong khách sạn này");
+        }
+        if (detail.contains("uq_rooms_number")) {
+            return build(HttpStatus.CONFLICT, "DUPLICATE_ROOM_NUMBER", "Số phòng đã có trong khách sạn này");
+        }
         if (detail.contains("exclusion constraint")) {
             return build(HttpStatus.CONFLICT, "ROOM_ALREADY_BOOKED", "Phòng đã được đặt trong khoảng ngày này");
         }

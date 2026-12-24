@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -36,12 +37,42 @@ public class QueryService {
         this.jdbc = jdbc;
     }
 
+    public static final String ALIAS_STAFF = "@nhanvien";
+    public static final String ALIAS_ADMIN = "@quantri";
+
+    /**
+     * Tìm tài khoản đăng nhập. Chấp nhận tên tài khoản đầy đủ (khach1@gmail.com, nv2@hoteldt07.vn...) hoặc dạng viết tắt:
+     * "nv2@nhanvien" (Quản lý hoặc Lễ tân) và "nv1@quantri" (Quản trị). Dạng viết tắt chỉ khớp đúng một tài khoản
+     * có vai trò tương ứng; vai trò thật của tài khoản luôn do cơ sở dữ liệu quyết định, không lấy từ phần đuôi.
+     */
     public AccountRow findAccount(String username) {
-        List<AccountRow> rows = jdbc.query(Sql.LOGIN, (rs, i) -> new AccountRow(
-                rs.getLong("account_id"), rs.getString("password_hash"), rs.getString("account_status"),
-                rs.getString("role_name"), (Long) rs.getObject("customer_id"), (Long) rs.getObject("employee_id"),
-                rs.getString("full_name")), username);
-        return rows.isEmpty() ? null : rows.get(0);
+        AccountRow exact = lookup(Sql.LOGIN, username);
+        if (exact != null) {
+            return exact;
+        }
+        String u = username.toLowerCase(Locale.ROOT);
+        if (u.endsWith(ALIAS_STAFF)) {
+            return lookup(Sql.LOGIN_ALIAS_STAFF, u.substring(0, u.length() - ALIAS_STAFF.length()));
+        }
+        if (u.endsWith(ALIAS_ADMIN)) {
+            return lookup(Sql.LOGIN_ALIAS_ADMIN, u.substring(0, u.length() - ALIAS_ADMIN.length()));
+        }
+        return null;
+    }
+
+    /** Trả về tài khoản khi đúng một dòng khớp; không có hoặc nhiều hơn một thì coi như không tìm thấy. */
+    private AccountRow lookup(String sql, String key) {
+        if (key.isBlank()) {
+            return null;
+        }
+        List<Map<String, Object>> rows = jdbc.queryForList(sql, key);
+        if (rows.size() != 1) {
+            return null;
+        }
+        Map<String, Object> r = rows.get(0);
+        return new AccountRow(((Number) r.get("account_id")).longValue(), (String) r.get("password_hash"), (String) r.get("account_status"),
+                (String) r.get("role_name"), r.get("customer_id") == null ? null : ((Number) r.get("customer_id")).longValue(),
+                r.get("employee_id") == null ? null : ((Number) r.get("employee_id")).longValue(), (String) r.get("full_name"));
     }
 
     @Transactional(readOnly = true)

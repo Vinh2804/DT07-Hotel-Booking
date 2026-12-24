@@ -13,4 +13,16 @@ public record Session(String token, Long accountId, String role, Long customerId
     public boolean isCustomer() {
         return "CUSTOMER".equals(role);
     }
+
+    public boolean isAdmin() {
+        return "ADMIN".equals(role);
+    }
+
+    public boolean isManager() {
+        return "MANAGER".equals(role);
+    }
+
+    public boolean isReceptionist() {
+        return "RECEPTIONIST".equals(role);
+    }
 }

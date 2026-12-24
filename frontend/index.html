@@ -68,6 +68,11 @@
   .roletab{flex:1;border:none;background:transparent;padding:9px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink-600);transition:background .15s,color .15s;}
   .roletab.active{background:var(--brown-950);color:#fff;}
   .loginhint{font-size:11.5px;color:var(--ink-600);margin-top:16px;line-height:1.5;}
+.demoacc{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px;}
+  .demoacc button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 12px;background:var(--paper);border:0;border-top:1px solid var(--line);font:inherit;color:var(--ink-900);cursor:pointer;text-align:left;}
+  .demoacc button:first-child{border-top:0;}
+  .demoacc button:hover{background:rgba(0,0,0,.04);}
+  .demoacc button span:last-child{color:var(--ink-600);}
   @media(min-width:760px){ .loginscreen .leftpanel{display:block;} .loginformbox .mobilebrand{display:none;} }
 
   .view{display:none; padding-top:52px; min-height:100%;}
@@ -176,14 +181,64 @@
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--brown-950);color:#f3ead7;padding:12px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;border:1px solid var(--gold-500);}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
+  /* ---- vai trò, báo cáo, biểu mẫu ---- */
+  :root{--viz:#bd6a2e;--viz-soft:rgba(189,106,46,.14);}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--viz:#e8a872;--viz-soft:rgba(232,168,114,.18);} }
+  :root[data-theme="dark"]{--viz:#e8a872;--viz-soft:rgba(232,168,114,.18);}
+  .menubtn{display:none;border:1px solid var(--line);background:var(--card);color:var(--ink-900);border-radius:9px;padding:6px 10px;font-size:16px;line-height:1;}
+  .banner{border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13px;margin-bottom:14px;background:var(--card);}
+  .banner.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent;}
+  .btn-danger{background:#8b2a1a;border-color:#8b2a1a;color:#fff;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;}
+  .rowsel,.toolbar input[type=date],.toolbar input[type=number]{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-900);font-size:13.5px;font-family:inherit;}
+  .modal.wide{max-width:680px;max-height:90vh;overflow:auto;}
+  .modal p{font-size:13.5px;margin:8px 0;}
+  .ferr{color:#b3261e;font-size:12.5px;min-height:18px;margin-top:6px;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink-900);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;}
+  .chip.active{background:var(--brown-950);color:#fff;border-color:var(--brown-950);}
+  .chartbox{position:relative;width:100%;}
+  .chartbox svg{display:block;width:100%;height:auto;overflow:visible;}
+  .chartbox .gridl{stroke:var(--line);stroke-width:1;}
+  .chartbox .axt{fill:var(--ink-600);font-size:11px;font-family:inherit;}
+  .chartbox .bar{fill:var(--viz);transition:opacity .12s;}
+  .chartbox .bar.hov{opacity:.78;}
+  .chartbox .line{fill:none;stroke:var(--viz);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+  .chartbox .area{fill:var(--viz-soft);stroke:none;}
+  .chartbox .cross{stroke:var(--ink-600);stroke-width:1;stroke-dasharray:3 3;}
+  .chartbox .dot{fill:var(--viz);stroke:var(--card);stroke-width:2;}
+  .chartbox .hit{fill:transparent;outline:none;}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 10px 24px -12px rgba(36,20,7,.45);z-index:5;min-width:140px;display:none;}
+  .tip .tt{color:var(--ink-600);margin-bottom:3px;}
+  .tip .tv{font-size:15px;font-weight:700;color:var(--ink-900);}
+  .tip .tr{display:flex;justify-content:space-between;gap:12px;color:var(--ink-600);margin-top:2px;}
+  .tip .tr b{color:var(--ink-900);font-weight:600;}
+  .meterrow{display:grid;grid-template-columns:minmax(120px,200px) 1fr minmax(120px,auto);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);}
+  .meterrow:last-child{border-bottom:none;}
+  .meter{height:8px;background:var(--line);border-radius:999px;overflow:hidden;}
+  .meter i{display:block;height:100%;background:var(--viz);border-radius:999px;}
+  .bill td,.bill th{padding:8px 10px;}
+  .bill .tot td{border-bottom:none;padding:3px 10px;}
+  .bill .tot td:first-child{text-align:right;color:var(--ink-600);}
+  .bill .tot td:last-child{text-align:right;font-weight:700;white-space:nowrap;}
+  .numr{text-align:right;white-space:nowrap;}
   @media(max-width:880px){
+    .menubtn{display:inline-flex;align-items:center;}
+    .meterrow{grid-template-columns:1fr;gap:4px;}
     .sidebar{position:fixed;left:-260px;top:52px;bottom:0;z-index:40;transition:left .2s;box-shadow:0 0 0 2000px rgba(0,0,0,0);}
     .sidebar.open{left:0;}
     .statrow{flex-wrap:wrap;} .statrow .stat{flex:1 1 50%;border-bottom:1px solid var(--line);} .statrow .stat+.stat::before{display:none;}
     .quickfind{grid-template-columns:1fr 1fr;}
     .content{padding:18px;}
-    .topbar{padding:12px 16px;}
-    .search{max-width:none;}
+    .topbar{padding:12px 16px;gap:10px;}
+    .search{max-width:none;min-width:0;}
+    .topdate,.who{display:none;}
+    #view-admin .search{display:none;}
+    .topbar .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;margin:0;}
+    .rolebar .brandmini{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12.5px;}
+    .rolebar .brandmini .dot{display:inline-block;margin-right:7px;}
+    .logoutbtn{white-space:nowrap;flex-shrink:0;}
+    .toolbar input[type=text]{min-width:0;flex:1 1 140px;}
   }
 </style>
 </head>
@@ -198,11 +253,13 @@
 <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="4" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="3.5" x2="8" y2="7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="16" y1="3.5" x2="16" y2="7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
 <symbol id="ic-suitcase" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="3.5" y1="13" x2="20.5" y2="13" stroke="currentColor" stroke-width="1.6"/></symbol>
 <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 12 19 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 7l2.5 2.5M18.5 4.5 21 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 19.5h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="11" width="3" height="6.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10.5" y="7" width="3" height="10.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="15" y="13" width="3" height="4.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="ic-tag" viewBox="0 0 24 24"><path d="M4 12.2V5a1 1 0 0 1 1-1h7.2l7.3 7.3a1.4 1.4 0 0 1 0 2L14.3 19.5a1.4 1.4 0 0 1-2 0L4 12.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r="1.3" fill="currentColor"/></symbol>
 <symbol id="arch" viewBox="0 0 200 300"><path d="M20,296 V130 A80,80 0 0 1 180,130 V296" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </defs></svg>
 
 <div class="rolebar">
-  <div class="brandmini"><span class="dot"></span> HotelCore · Đồ án DT07 — kết nối PostgreSQL qua Spring Boot</div>
+  <div class="brandmini"><span class="dot"></span> HotelCore · Đồ án DT07</div>
   <button id="logoutBtn" class="logoutbtn" onclick="logout()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><use href="#ic-key"/></svg> Đăng xuất</button>
 </div>
 
@@ -229,18 +286,19 @@
         <div class="word" style="font-size:18px;">HotelCore</div>
       </div>
       <h2 class="serif">Đăng nhập</h2>
-      <p class="sublede">Chọn vai trò rồi đăng nhập để vào hệ thống.</p>
-      <div class="roletabs">
-        <button type="button" class="roletab active" id="tab-login-khach" onclick="setLoginTab('khach')">Khách hàng</button>
-        <button type="button" class="roletab" id="tab-login-admin" onclick="setLoginTab('admin')">Nhân viên / Quản trị</button>
-      </div>
+      <p class="sublede">Đăng nhập một lần, hệ thống tự mở đúng giao diện theo tài khoản của bạn.</p>
       <form onsubmit="return doLogin(event)">
-        <div class="field"><label>Email hoặc số điện thoại</label><input id="loginUser" value="khach1@gmail.com"></div>
-        <div class="field"><label>Mật khẩu</label><input type="password" id="loginPass" value="Demo@123"></div>
-        <button class="btn btn-gold" type="submit" style="width:100%;justify-content:center;display:flex;">Đăng nhập</button>
+        <div class="field"><label>Tên đăng nhập</label><input id="loginUser" value="khach1@gmail.com" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+        <div class="field"><label>Mật khẩu</label><input type="password" id="loginPass" value="Demo@123" autocomplete="current-password"></div>
+        <button class="btn btn-gold" id="loginBtn" type="submit" style="width:100%;justify-content:center;display:flex;">Đăng nhập</button>
       </form>
       <p class="loginhint" id="loginError" style="color:#b3261e;display:none;"></p>
-      <p class="loginhint">Mật khẩu mọi tài khoản: <b>Demo@123</b>. Dữ liệu demo nhỏ — khách: <b>lan.nguyen@demo.vn</b>, quản lý: <b>quanly@hotelcore.vn</b>, lễ tân: <b>letan.hn@hotelcore.vn</b>. Dữ liệu của nhóm — khách: <b>khach1@gmail.com</b> (khach1 đến khach2000), quản trị: <b>nv1@hoteldt07.vn</b>, quản lý: <b>nv2@hoteldt07.vn</b>, lễ tân: <b>nv5@hoteldt07.vn</b>. Dữ liệu lấy từ PostgreSQL.</p>
+      <div class="demoacc" id="demoAcc">
+        <button type="button" data-u="nv1@quantri"><span>Quản trị</span><span>nv1@quantri</span></button>
+        <button type="button" data-u="nv2@nhanvien"><span>Quản lý</span><span>nv2@nhanvien</span></button>
+        <button type="button" data-u="nv5@nhanvien"><span>Lễ tân</span><span>nv5@nhanvien</span></button>
+        <button type="button" data-u="khach1@gmail.com"><span>Khách hàng</span><span>khach1@gmail.com</span></button>
+      </div>
     </div>
   </div>
 </div>
@@ -260,6 +318,7 @@
     </aside>
     <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
       <div class="topbar">
+        <button class="menubtn" onclick="toggleMenu()" aria-label="Mở menu">&#9776;</button>
         <div class="search"><input placeholder="Tìm theo tên phòng, chi nhánh..." id="homeQuickSearch" oninput="renderRoomCards()"></div>
         <div class="spacer"></div>
         <div class="topdate" id="dateK"></div>
@@ -278,7 +337,7 @@
             <div class="herocontent">
             <div class="eyebrow" style="color:var(--gold-400);">KHÁCH SẠN HOTELCORE</div>
             <h1>Nhận phòng dễ dàng, nghỉ ngơi trọn vẹn.</h1>
-            <p>Tìm phòng trống theo ngày nhận và trả phòng tại 3 chi nhánh của chúng tôi, giữ chỗ chỉ trong một phút.</p>
+            <p>Tìm phòng trống theo ngày nhận và trả phòng tại các chi nhánh của chúng tôi, giữ chỗ chỉ trong một phút.</p>
             <div class="quickfind">
               <div><label>Chi nhánh</label><select id="qBranch"><option value="">Tất cả</option></select></div>
               <div><label>Ngày nhận phòng</label><input type="date" id="qCheckin"></div>
@@ -337,11 +396,18 @@
         <button class="navitem" data-tab="a-rooms"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-bed"/></svg> Phòng &amp; chi nhánh</button>
         <button class="navitem" data-tab="a-customers"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-user"/></svg> Khách hàng</button>
         <button class="navitem" data-tab="a-bookings"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-calendar"/></svg> Đặt phòng</button>
+        <div class="navlabel" style="margin-top:14px;">DANH MỤC</div>
+        <button class="navitem" data-tab="a-hotels"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-home"/></svg> Khách sạn</button>
+        <button class="navitem" data-tab="a-types"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-key"/></svg> Loại phòng</button>
+        <button class="navitem" data-tab="a-rates"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-tag"/></svg> Bảng giá phòng</button>
+        <div class="navlabel mgr-only" style="margin-top:14px;display:none;">BÁO CÁO</div>
+        <button class="navitem mgr-only" data-tab="a-revenue" style="display:none;"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-chart"/></svg> Báo cáo doanh thu</button>
+        <button class="navitem mgr-only" data-tab="a-occupancy" style="display:none;"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-bed"/></svg> Công suất phòng</button>
       </nav>
-      <div class="sidenote"><b>Kết nối Backend</b>Dữ liệu thật từ Spring Boot + PostgreSQL.</div>
     </aside>
     <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
       <div class="topbar">
+        <button class="menubtn" onclick="toggleMenu()" aria-label="Mở menu">&#9776;</button>
         <div class="eyebrow" style="margin:0;">HotelCore / <span id="crumbA">Tổng quan</span></div>
         <div class="search" style="margin-left:10px;"><input placeholder="Tìm khách hàng, phòng, mã đặt..." id="adminQuickSearch" oninput="onAdminQuickSearch()"></div>
         <div class="spacer"></div>
@@ -354,7 +420,7 @@
         <section class="tab-a" id="tab-a-overview">
           <div class="eyebrow">TỔNG QUAN</div>
           <h1 class="pagetitle">Tình hình hôm nay</h1>
-          <p class="pagesub">Số liệu tổng hợp trên cả 3 chi nhánh.</p>
+          <p class="pagesub">Số liệu tổng hợp trên tất cả chi nhánh.</p>
           <div class="statrow" id="kpiGrid"></div>
           <div class="card">
             <h3 style="font-size:15px;margin-bottom:12px;">Chi nhánh</h3>
@@ -373,8 +439,9 @@
           <div class="toolbar">
             <select id="aRoomBranch" onchange="renderRoomsAdmin()"><option value="">Tất cả chi nhánh</option></select>
             <select id="aRoomStatus" onchange="renderRoomsAdmin()"><option value="">Tất cả trạng thái</option><option>Trống</option><option>Đã đặt</option><option>Đang ở</option><option>Bảo trì</option></select>
-            <button class="btn btn-gold" onclick="toast('Demo: mở biểu mẫu thêm phòng mới')">+ Thêm phòng</button>
+            <button class="btn btn-gold mgr-only" style="display:none;" onclick="openRoomForm()">+ Thêm phòng</button>
           </div>
+          <div class="banner warn ro-note" style="display:none;">Tài khoản Lễ tân chỉ được xem. Chỉ Quản lý mới thêm hoặc sửa phòng.</div>
           <div class="card"><div class="scrollx"><table>
             <thead><tr><th>Phòng</th><th>Hạng phòng</th><th>Chi nhánh</th><th>Giá/đêm</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody id="roomsAdminBody"></tbody>
@@ -400,7 +467,7 @@
         <section class="tab-a" id="tab-a-bookings" style="display:none;">
           <div class="eyebrow">GIAO DỊCH ĐẶT PHÒNG</div>
           <h1 class="pagetitle">Đặt phòng</h1>
-          <p class="pagesub">Xác nhận, nhận phòng, trả phòng hoặc huỷ đặt phòng. Hiển thị 100 phiếu mới nhất; dùng ô tìm kiếm phía trên (mã phiếu hoặc tên khách) để tìm các phiếu cũ hơn. Khi bật bộ lọc, hệ thống xét trong 500 phiếu mới nhất.</p>
+          <p class="pagesub">Xác nhận, nhận phòng, trả phòng hoặc huỷ đặt phòng. Hiển thị 100 phiếu mới nhất; tìm theo mã phiếu hoặc tên khách để xem phiếu cũ hơn.</p>
           <div class="toolbar">
             <select id="fbStatus" onchange="onBookingFilter()"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="CHECKED_IN">Đã nhận phòng</option><option value="COMPLETED">Đã trả phòng</option><option value="CANCELLED">Đã huỷ</option><option value="NO_SHOW">Không đến</option></select>
             <select id="fbPay" onchange="onBookingFilter()"><option value="">Tất cả thanh toán</option><option value="UNPAID">Chưa thanh toán</option><option value="PARTIAL">Thanh toán một phần</option><option value="PAID">Đã thanh toán</option></select>
@@ -412,6 +479,82 @@
             <thead><tr><th>Mã đặt</th><th>Khách hàng</th><th>Phòng</th><th>Nhận / Trả</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody id="bookingsAdminBody"></tbody>
           </table></div></div>
+        </section>
+
+        <section class="tab-a" id="tab-a-hotels" style="display:none;">
+          <div class="eyebrow">DANH MỤC</div>
+          <h1 class="pagetitle">Khách sạn</h1>
+          <p class="pagesub">Thông tin các chi nhánh của hệ thống.</p>
+          <div class="banner warn ro-note" style="display:none;">Tài khoản Lễ tân chỉ được xem. Chỉ Quản lý mới thêm hoặc sửa khách sạn.</div>
+          <div class="toolbar"><button class="btn btn-gold mgr-only" style="display:none;" onclick="openHotelForm()">+ Thêm khách sạn</button></div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Mã</th><th>Tên khách sạn</th><th>Thành phố</th><th>Địa chỉ</th><th>Điện thoại</th><th>Số phòng</th><th>Trạng thái</th><th class="mgr-only" style="display:none;"></th></tr></thead>
+            <tbody id="hotelsBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <section class="tab-a" id="tab-a-types" style="display:none;">
+          <div class="eyebrow">DANH MỤC</div>
+          <h1 class="pagetitle">Loại phòng</h1>
+          <p class="pagesub">Hạng phòng của từng khách sạn: sức chứa và giá cơ bản mỗi đêm.</p>
+          <div class="banner warn ro-note" style="display:none;">Tài khoản Lễ tân chỉ được xem. Chỉ Quản lý mới thêm hoặc sửa loại phòng.</div>
+          <div class="toolbar">
+            <select id="tyHotel" onchange="drawTypes()"><option value="">Tất cả khách sạn</option></select>
+            <button class="btn btn-gold mgr-only" style="display:none;" onclick="openTypeForm()">+ Thêm loại phòng</button>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Khách sạn</th><th>Loại phòng</th><th>Sức chứa</th><th class="numr">Giá cơ bản / đêm</th><th>Số phòng</th><th>Mô tả</th><th class="mgr-only" style="display:none;"></th></tr></thead>
+            <tbody id="typesBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <section class="tab-a" id="tab-a-rates" style="display:none;">
+          <div class="eyebrow">DANH MỤC</div>
+          <h1 class="pagetitle">Bảng giá phòng</h1>
+          <p class="pagesub">Giá theo khoảng ngày cho từng loại phòng. Ngoài các khoảng này, đặt phòng tính theo giá cơ bản.</p>
+          <div class="banner warn ro-note" style="display:none;">Tài khoản Lễ tân chỉ được xem. Chỉ Quản lý mới thiết lập giá phòng.</div>
+          <div class="toolbar">
+            <select id="rpHotel" onchange="drawRates()"><option value="">Tất cả khách sạn</option></select>
+            <button class="btn btn-gold mgr-only" style="display:none;" onclick="openRateForm()">+ Thêm bảng giá</button>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Khách sạn</th><th>Loại phòng</th><th>Tên bảng giá</th><th class="numr">Giá / đêm</th><th class="numr">Giá cơ bản</th><th>Hiệu lực</th><th>Trạng thái</th><th class="mgr-only" style="display:none;"></th></tr></thead>
+            <tbody id="ratesBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <section class="tab-a" id="tab-a-revenue" style="display:none;">
+          <div class="eyebrow">BÁO CÁO</div>
+          <h1 class="pagetitle">Báo cáo doanh thu</h1>
+          <p class="pagesub"><b>Doanh thu</b> tính theo đơn đã trả phòng (ngày trả phòng), gồm tiền phòng và dịch vụ. <b>Đã thu</b> là các khoản thanh toán thành công trong kỳ.</p>
+          <div class="toolbar">
+            <div class="chips" id="rvChips"></div>
+            <input type="date" id="rvFrom" title="Từ ngày"><input type="date" id="rvTo" title="Đến ngày">
+            <select id="rvHotel"><option value="">Tất cả khách sạn</option></select>
+            <select id="rvGroup"><option value="month">Theo tháng</option><option value="day">Theo ngày</option><option value="hotel">Theo khách sạn</option></select>
+            <button class="btn btn-gold" onclick="loadRevenue()">Xem báo cáo</button>
+          </div>
+          <div class="statrow" id="rvKpi"></div>
+          <div class="card" id="rvChartCard"><h3 style="font-size:15px;margin-bottom:12px;" id="rvChartTitle">Doanh thu</h3><div class="chartbox" id="rvChart"></div></div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th id="rvKeyHead">Kỳ</th><th class="numr">Số đơn</th><th class="numr">Tiền phòng</th><th class="numr">Dịch vụ</th><th class="numr">Doanh thu</th><th class="numr">Đã thu</th></tr></thead>
+            <tbody id="rvBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <section class="tab-a" id="tab-a-occupancy" style="display:none;">
+          <div class="eyebrow">BÁO CÁO</div>
+          <h1 class="pagetitle">Công suất phòng</h1>
+          <p class="pagesub">Công suất = số đêm phòng có khách ÷ (số phòng đang hoạt động × số ngày). Phòng ngừng hoạt động không tính.</p>
+          <div class="toolbar">
+            <div class="chips" id="ocChips"></div>
+            <input type="date" id="ocFrom" title="Từ ngày"><input type="date" id="ocTo" title="Đến ngày">
+            <select id="ocHotel"><option value="">Tất cả khách sạn</option></select>
+            <button class="btn btn-gold" onclick="loadOccupancy()">Xem báo cáo</button>
+          </div>
+          <div class="statrow" id="ocKpi"></div>
+          <div class="card"><h3 style="font-size:15px;margin-bottom:6px;">Theo khách sạn</h3><div id="ocHotels"></div></div>
+          <div class="card"><h3 style="font-size:15px;margin-bottom:12px;">Số phòng có khách theo ngày</h3><div class="chartbox" id="ocChart"></div></div>
         </section>
 
       </div>
@@ -437,6 +580,10 @@
     </div>
   </div>
 </div>
+<!-- hóa đơn và dịch vụ phát sinh (nhân viên) -->
+<div class="overlay" id="billOverlay"><div class="modal wide" id="billBox"></div></div>
+<!-- biểu mẫu chung (Quản lý) -->
+<div class="overlay" id="formOverlay"><div class="modal" id="formBox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -495,22 +642,26 @@ function clearSession() { session = null; sessionStorage.removeItem("hc_session"
 function fail(e) { toast(e && e.message ? e.message : "Có lỗi xảy ra"); }
 
 // ---------------- đăng nhập và màn hình ----------------
-let loginTab = "khach";
-function setLoginTab(t) {
-  loginTab = t;
-  $("tab-login-khach").classList.toggle("active", t === "khach");
-  $("tab-login-admin").classList.toggle("active", t === "admin");
-  $("loginUser").value = t === "khach" ? "khach1@gmail.com" : "nv2@hoteldt07.vn";
-  $("loginError").style.display = "none";
-}
+// Một màn đăng nhập duy nhất: máy chủ trả về vai trò thật của tài khoản, giao diện chuyển theo vai trò đó.
+// Quản trị dùng trang admin.html (chuyển sang đó cùng phiên đăng nhập); khách hàng, Quản lý, Lễ tân ở trang này.
+const ADMIN_KEY = "hc_admin_session";
+function goAdminPage(r) { sessionStorage.setItem(ADMIN_KEY, JSON.stringify(r)); location.replace("admin.html"); }
+document.getElementById("demoAcc").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-u]"); if (!b) return;
+  document.getElementById("loginUser").value = b.dataset.u;
+  document.getElementById("loginPass").value = "Demo@123";
+});
 async function doLogin(e) {
   e.preventDefault();
-  const err = $("loginError"); err.style.display = "none";
+  const err = $("loginError"); err.style.display = "none"; const btn = $("loginBtn"); btn.disabled = true;
   try {
-    const r = await api("POST", "/api/auth/login", { username: $("loginUser").value, password: $("loginPass").value, portal: loginTab });
+    const r = await api("POST", "/api/auth/login", { username: $("loginUser").value, password: $("loginPass").value });
+    if (r.role === "ADMIN") { sessionStorage.removeItem("hc_session"); goAdminPage(r); return false; }
+    sessionStorage.removeItem(ADMIN_KEY);
     session = r; sessionStorage.setItem("hc_session", JSON.stringify(r));
     await enterApp();
   } catch (ex) { err.textContent = ex.message; err.style.display = "block"; }
+  finally { btn.disabled = false; }
   return false;
 }
 async function logout() { try { if (session) await api("POST", "/api/auth/logout"); } catch (e) { /* bỏ qua */ } clearSession(); showScreen("login"); }
@@ -536,6 +687,7 @@ async function enterApp() {
   } else {
     $("aWho").textContent = name; $("aAvatar").textContent = initials(name);
     $("aRole").textContent = session.role === "ADMIN" ? "Quản trị hệ thống" : session.role === "MANAGER" ? "Quản lý khách sạn" : "Lễ tân";
+    applyRole();
   }
   showScreen(roleRoom());
   try { await loadCatalog(); } catch (e) { fail(e); }
@@ -550,9 +702,11 @@ document.querySelectorAll(".navitem").forEach(btn => {
     btn.classList.add("active");
     document.querySelectorAll(`.tab-${prefix}`).forEach(s => s.style.display = "none");
     $("tab-" + tab).style.display = "block";
-    if (prefix === "a") $("crumbA").textContent = btn.textContent.trim();
+    if (prefix === "a") { $("crumbA").textContent = btn.textContent.trim(); onAdminTab(tab); }
+    document.querySelectorAll(".sidebar.open").forEach(sb => sb.classList.remove("open"));
   });
 });
+function toggleMenu() { document.querySelectorAll(".view.active .sidebar").forEach(sb => sb.classList.toggle("open")); }
 document.querySelector('.navitem[data-tab="k-home"]').classList.add("active");
 document.querySelector('.navitem[data-tab="a-overview"]').classList.add("active");
 function goTab(prefix, tab) { document.querySelector(`.navitem[data-tab="${prefix}-${tab}"]`).click(); }
@@ -682,8 +836,9 @@ function renderRoomsAdmin() {
   $("roomsAdminBody").innerHTML = list.map(r => `
     <tr><td>${esc(r.code)}</td><td>${esc(r.typeName)}</td><td>${esc(r.hotelName)}</td><td>${fmtVND(r.price)}</td><td>${badge(ROOM_VN[r.status])}</td>
     <td><div class="row-actions">
-      ${r.status === "FREE" || r.status === "BOOKED" ? `<button class="btn btn-sm" onclick="setRoomStatus(${r.roomId},'MAINTENANCE','${esc(r.code)}')">Báo bảo trì</button>` : ""}
+      ${!isMgr() ? "" : `${r.status === "FREE" || r.status === "BOOKED" ? `<button class="btn btn-sm" onclick="setRoomStatus(${r.roomId},'MAINTENANCE','${esc(r.code)}')">Báo bảo trì</button>` : ""}
       ${r.status === "MAINTENANCE" || r.status === "INACTIVE" ? `<button class="btn btn-sm btn-gold" onclick="setRoomStatus(${r.roomId},'ACTIVE','${esc(r.code)}')">Mở lại</button>` : ""}
+      <button class="btn btn-sm" onclick="openRoomForm(${r.roomId})">Sửa</button>`}
     </div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Không có phòng phù hợp.</td></tr>`;
 }
 async function setRoomStatus(id, status, code) {
@@ -723,7 +878,8 @@ function renderBookingsAdmin() {
     let a = "";
     if (b.status === "PENDING") a = `<button class="btn btn-sm btn-gold" onclick="bookingAct(${b.reservationId},'confirm','${esc(b.code)}')">Xác nhận</button>`;
     if (b.status === "CONFIRMED") a = `<button class="btn btn-sm btn-gold" onclick="bookingAct(${b.reservationId},'check-in','${esc(b.code)}')">Nhận phòng</button>`;
-    if (b.status === "CHECKED_IN") a = `<button class="btn btn-sm btn-gold" onclick="bookingAct(${b.reservationId},'check-out','${esc(b.code)}')">Trả phòng</button>`;
+    if (b.status === "CHECKED_IN") a = `<button class="btn btn-sm" onclick="openBill(${b.reservationId})">Dịch vụ / Hóa đơn</button><button class="btn btn-sm btn-gold" onclick="bookingAct(${b.reservationId},'check-out','${esc(b.code)}')">Trả phòng</button>`;
+    if (b.status === "COMPLETED") a = `<button class="btn btn-sm" onclick="openBill(${b.reservationId})">Hóa đơn</button>`;
     if (unpaid) a += `<button class="btn btn-sm" onclick="bookingAct(${b.reservationId},'pay','${esc(b.code)}')">Thu tiền</button>`;
     if (b.status === "PENDING" || b.status === "CONFIRMED") a += `<button class="btn btn-sm" onclick="changeDates(${b.reservationId},'${esc(b.code)}','${b.checkin}','${b.checkout}')">Đổi ngày</button>`;
     if (b.status === "PENDING" || b.status === "CONFIRMED") a += `<button class="btn btn-sm btn-ghost" onclick="cancelAdmin(${b.reservationId},'${esc(b.code)}')">Huỷ</button>`;
@@ -754,7 +910,7 @@ async function liveCustomer() {
 }
 async function liveTick() {
   if (!session || liveBusy || document.hidden) return;
-  if ($("bookOverlay").classList.contains("open")) return;          // đang mở hộp thoại đặt phòng
+  if (document.querySelector(".overlay.open")) return;             // đang mở hộp thoại (đặt phòng, hóa đơn, biểu mẫu)
   const ae = document.activeElement;
   if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;   // đang gõ
   liveBusy = true;
@@ -779,13 +935,396 @@ function onAdminQuickSearch() {          // tìm cả khách hàng lẫn phiếu
   clearTimeout(quickTimer); quickTimer = setTimeout(refreshAdmin, 350);
 }
 
+
+// =====================================================================
+// PHÂN QUYỀN GIAO DIỆN: Quản lý sửa được, Lễ tân chỉ xem (máy chủ vẫn kiểm tra lại mọi lệnh ghi)
+// =====================================================================
+function isMgr() { return !!session && session.role === "MANAGER"; }
+function applyRole() {
+  const mgr = isMgr();
+  document.querySelectorAll(".mgr-only").forEach(el => { el.style.display = mgr ? "" : "none"; });
+  document.querySelectorAll(".ro-note").forEach(el => { el.style.display = mgr ? "none" : "block"; });
+}
+
+// ---------------- danh mục (khách sạn, loại phòng, bảng giá) ----------------
+let catHotels = [], catTypes = [], catRates = [];
+function onAdminTab(tab) {
+  const run = { "a-hotels": loadHotelsTab, "a-types": loadTypesTab, "a-rates": loadRatesTab, "a-revenue": initRevenue, "a-occupancy": initOccupancy }[tab];
+  if (run) Promise.resolve(run()).catch(fail);
+}
+async function loadHotelsAll() { catHotels = await api("GET", "/api/admin/hotels"); }
+async function loadTypesAll() { catTypes = await api("GET", "/api/admin/room-types"); }
+async function ensureCatalog() { await Promise.all([loadHotelsAll(), loadTypesAll()]); }
+function hotelOptions(all) { return catHotels.filter(h => all || h.hotel_status === "ACTIVE").map(h => ({ value: h.hotel_id, label: h.hotel_name })); }
+function fillHotelSelect(id, keepValue) {
+  const sel = $(id), cur = keepValue ? sel.value : "", first = sel.options[0];
+  sel.innerHTML = ""; sel.appendChild(first);
+  hotelOptions(true).forEach(o => { const op = document.createElement("option"); op.value = o.value; op.textContent = o.label; sel.appendChild(op); });
+  sel.value = cur;
+}
+const STATUS_VN = { ACTIVE: "Hoạt động", INACTIVE: "Ngừng hoạt động" };
+function statusBadge(st) { return `<span class="badge ${st === "ACTIVE" ? "b-ok" : "b-bad"}">${esc(STATUS_VN[st] || st)}</span>`; }
+
+async function loadHotelsTab() { await loadHotelsAll(); drawHotels(); }
+function drawHotels() {
+  $("hotelsBody").innerHTML = catHotels.map(h => `<tr><td>${esc(h.hotel_code)}</td><td>${esc(h.hotel_name)}</td><td>${esc(h.city || "")}</td><td>${esc(h.address || "")}</td><td>${esc(h.phone || "")}</td><td>${h.rooms}</td>
+    <td>${statusBadge(h.hotel_status)}</td>
+    ${isMgr() ? `<td><button class="btn btn-sm" onclick="openHotelForm(${h.hotel_id})">Sửa</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="muted">Chưa có khách sạn.</td></tr>`;
+}
+function openHotelForm(id) {
+  const h = id ? catHotels.find(x => x.hotel_id === id) : null;
+  openForm({
+    title: h ? "Sửa khách sạn" : "Thêm khách sạn", sub: h ? h.hotel_code : "Chi nhánh mới của hệ thống",
+    fields: [
+      { name: "code", label: "Mã khách sạn (ví dụ KS06)", value: h ? h.hotel_code : "", readonly: !!h, required: true },
+      { name: "name", label: "Tên khách sạn", value: h ? h.hotel_name : "", required: true },
+      { name: "city", label: "Thành phố", value: h ? h.city : "" },
+      { name: "address", label: "Địa chỉ", value: h ? h.address : "" },
+      { name: "phone", label: "Điện thoại", value: h ? h.phone : "" },
+      { name: "email", label: "Email", value: h ? h.email : "" }
+    ].concat(h ? [{ name: "status", label: "Trạng thái", type: "select", value: h.hotel_status, options: [{ value: "ACTIVE", label: "Hoạt động" }, { value: "INACTIVE", label: "Ngừng hoạt động" }] }] : []),
+    onSubmit: async v => {
+      catHotels = h ? await api("PUT", "/api/admin/hotels/" + id, v) : await api("POST", "/api/admin/hotels", v);
+      drawHotels(); toast(h ? "Đã lưu khách sạn" : "Đã thêm khách sạn"); loadCatalog().catch(() => {});
+    }
+  });
+}
+
+async function loadTypesTab() { await ensureCatalog(); fillHotelSelect("tyHotel", true); drawTypes(); }
+function drawTypes() {
+  const h = $("tyHotel").value, list = catTypes.filter(t => !h || String(t.hotel_id) === h);
+  $("typesBody").innerHTML = list.map(t => `<tr><td>${esc(t.hotel_name)}</td><td>${esc(t.type_name)}</td><td>${t.capacity} khách</td><td class="numr">${fmtVND(t.base_price)}</td><td>${t.rooms}</td><td class="muted">${esc(t.description || "")}</td>
+    ${isMgr() ? `<td><button class="btn btn-sm" onclick="openTypeForm(${t.room_type_id})">Sửa</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="7" class="muted">Chưa có loại phòng.</td></tr>`;
+}
+async function openTypeForm(id) {
+  await ensureCatalog();
+  const t = id ? catTypes.find(x => x.room_type_id === id) : null;
+  openForm({
+    title: t ? "Sửa loại phòng" : "Thêm loại phòng", sub: t ? t.hotel_name : "Chọn khách sạn và nhập thông tin",
+    fields: (t ? [] : [{ name: "hotelId", label: "Khách sạn", type: "select", options: hotelOptions(false), required: true }]).concat([
+      { name: "name", label: "Tên loại phòng", value: t ? t.type_name : "", required: true },
+      { name: "capacity", label: "Sức chứa (khách)", type: "number", value: t ? t.capacity : 2, required: true, min: 1, max: 20 },
+      { name: "basePrice", label: "Giá cơ bản mỗi đêm (đồng)", type: "number", value: t ? t.base_price : "", required: true, min: 1, step: 1000 },
+      { name: "description", label: "Mô tả", value: t ? t.description : "" }
+    ]),
+    onSubmit: async v => {
+      catTypes = t ? await api("PUT", "/api/admin/room-types/" + id, v) : await api("POST", "/api/admin/room-types", v);
+      await loadTypesAll(); drawTypes(); toast(t ? "Đã lưu loại phòng" : "Đã thêm loại phòng"); loadCatalog().catch(() => {});
+    }
+  });
+}
+
+async function loadRatesTab() { await ensureCatalog(); fillHotelSelect("rpHotel", true); catRates = await api("GET", "/api/admin/rate-plans"); drawRates(); }
+function drawRates() {
+  const h = $("rpHotel").value, list = catRates.filter(r => !h || String(r.hotel_id) === h);
+  $("ratesBody").innerHTML = list.map(r => `<tr><td>${esc(r.hotel_name)}</td><td>${esc(r.type_name)}</td><td>${esc(r.plan_name)}</td><td class="numr">${fmtVND(r.price)}</td><td class="numr muted">${fmtVND(r.base_price)}</td>
+    <td>${fmtDate(r.valid_from)} → ${fmtDate(r.valid_to)}</td><td>${statusBadge(r.plan_status)}</td>
+    ${isMgr() ? `<td><button class="btn btn-sm" onclick="openRateForm(${r.rate_plan_id})">Sửa</button></td>` : ""}</tr>`).join("")
+    || `<tr><td colspan="8" class="muted">Chưa có bảng giá. Khi chưa có, đặt phòng tính theo giá cơ bản của loại phòng.</td></tr>`;
+}
+async function openRateForm(id) {
+  await ensureCatalog();
+  const r = id ? catRates.find(x => x.rate_plan_id === id) : null;
+  openForm({
+    title: r ? "Sửa bảng giá" : "Thêm bảng giá", sub: r ? `${r.hotel_name} · ${r.type_name}` : "Giá áp dụng theo khoảng ngày cho một loại phòng",
+    fields: (r ? [] : [
+      { name: "hotelId", label: "Khách sạn", type: "select", options: hotelOptions(false), required: true },
+      { name: "roomTypeId", label: "Loại phòng", type: "select", dependsOn: "hotelId", optionsFn: v => catTypes.filter(t => String(t.hotel_id) === String(v.hotelId)).map(t => ({ value: t.room_type_id, label: `${t.type_name} (cơ bản ${fmtVND(t.base_price)})` })), required: true }
+    ]).concat([
+      { name: "planName", label: "Tên bảng giá (ví dụ Mùa hè 2027)", value: r ? r.plan_name : "", required: true },
+      { name: "price", label: "Giá mỗi đêm (đồng)", type: "number", value: r ? r.price : "", required: true, min: 1, step: 1000 },
+      { name: "validFrom", label: "Áp dụng từ ngày", type: "date", value: r ? r.valid_from : isoLocal(0), required: true },
+      { name: "validTo", label: "Đến hết ngày", type: "date", value: r ? r.valid_to : isoLocal(30), required: true }
+    ]).concat(r ? [{ name: "status", label: "Trạng thái", type: "select", value: r.plan_status, options: [{ value: "ACTIVE", label: "Hoạt động" }, { value: "INACTIVE", label: "Ngừng hoạt động" }] }] : []),
+    onSubmit: async v => {
+      catRates = r ? await api("PUT", "/api/admin/rate-plans/" + id, v) : await api("POST", "/api/admin/rate-plans", v);
+      catRates = await api("GET", "/api/admin/rate-plans"); drawRates(); toast(r ? "Đã lưu bảng giá" : "Đã thêm bảng giá");
+    }
+  });
+}
+
+// ---------------- phòng (thêm, sửa: Quản lý) ----------------
+async function openRoomForm(id) {
+  await ensureCatalog();
+  const r = id ? adminRooms.find(x => x.roomId === id) : null;
+  const hotelOf = r ? r.hotelId : null;
+  const curType = r ? (catTypes.find(t => t.hotel_id === r.hotelId && t.type_name === r.typeName) || {}).room_type_id : "";
+  const typeOpts = v => catTypes.filter(t => String(t.hotel_id) === String(v.hotelId)).map(t => ({ value: t.room_type_id, label: `${t.type_name} · ${fmtVND(t.base_price)}` }));
+  openForm({
+    title: r ? "Sửa phòng " + r.code : "Thêm phòng", sub: r ? r.hotelName : "Chọn khách sạn, loại phòng và số phòng",
+    fields: [
+      r ? { name: "hotelId", type: "hidden", value: hotelOf } : { name: "hotelId", label: "Khách sạn", type: "select", options: hotelOptions(false), required: true },
+      { name: "roomTypeId", label: "Loại phòng", type: "select", dependsOn: "hotelId", optionsFn: typeOpts, value: curType, required: true },
+      { name: "roomNumber", label: "Số phòng (ví dụ 305)", value: r ? r.roomNumber : "", required: true },
+      { name: "floor", label: "Tầng", type: "number", value: r && r.floor != null ? r.floor : "", min: 0, max: 100 }
+    ].concat(r ? [{ name: "status", label: "Trạng thái", type: "select", value: r.status === "MAINTENANCE" || r.status === "INACTIVE" ? r.status : "ACTIVE",
+      options: [{ value: "ACTIVE", label: "Hoạt động" }, { value: "MAINTENANCE", label: "Bảo trì" }, { value: "INACTIVE", label: "Ngừng hoạt động" }] }] : []),
+    onSubmit: async v => {
+      if (r) await api("PUT", "/api/admin/rooms/" + id, v); else await api("POST", "/api/admin/rooms", v);
+      toast(r ? "Đã lưu phòng" : "Đã thêm phòng"); await refreshAdmin(); loadTypesAll().catch(() => {});
+    }
+  });
+}
+
+// ---------------- biểu mẫu chung ----------------
+let formSpec = null, formBusy = false;
+function fieldHtml(fd) {
+  const id = "ff_" + fd.name, val = fd.value == null ? "" : fd.value;
+  if (fd.type === "hidden") return `<input type="hidden" id="${id}" value="${esc(val)}">`;
+  let input;
+  if (fd.type === "select") input = `<select id="${id}"></select>`;
+  else input = `<input id="${id}" type="${fd.type || "text"}" value="${esc(val)}" ${fd.readonly ? "readonly" : ""} ${fd.min != null ? `min="${fd.min}"` : ""} ${fd.max != null ? `max="${fd.max}"` : ""} ${fd.step ? `step="${fd.step}"` : ""} autocomplete="off">`;
+  return `<div class="field"><label>${esc(fd.label)}${fd.required ? " *" : ""}</label>${input}</div>`;
+}
+function formValues() { const v = {}; formSpec.fields.forEach(fd => { const el = $("ff_" + fd.name); if (el) v[fd.name] = String(el.value).trim(); }); return v; }
+function fillFormSelect(fd) {
+  const el = $("ff_" + fd.name), cur = el.value || (fd.value == null ? "" : String(fd.value));
+  const opts = fd.optionsFn ? fd.optionsFn(formValues()) : (fd.options || []);
+  el.innerHTML = opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("") || `<option value="">(chưa có lựa chọn)</option>`;
+  if (opts.some(o => String(o.value) === cur)) el.value = cur;
+}
+function openForm(spec) {
+  formSpec = spec; formBusy = false;
+  $("formBox").innerHTML = `<h2>${esc(spec.title)}</h2><div class="mroom">${esc(spec.sub || "")}</div>${spec.fields.map(fieldHtml).join("")}
+    <div class="ferr" id="formErr"></div><div class="modalfoot"><button class="btn btn-ghost" onclick="closeForm()">Hủy</button><button class="btn btn-gold" id="formGo" onclick="submitForm()">${esc(spec.submitLabel || "Lưu")}</button></div>`;
+  spec.fields.filter(fd => fd.type === "select").forEach(fillFormSelect);
+  spec.fields.filter(fd => fd.dependsOn).forEach(fd => { const dep = $("ff_" + fd.dependsOn); if (dep) dep.addEventListener("change", () => fillFormSelect(fd)); });
+  $("formOverlay").classList.add("open");
+}
+function closeForm() { $("formOverlay").classList.remove("open"); formSpec = null; }
+async function submitForm() {
+  if (!formSpec || formBusy) return;
+  const v = formValues(), err = $("formErr");
+  for (const fd of formSpec.fields) { if (fd.required && !v[fd.name]) { err.textContent = "Hãy nhập: " + fd.label; return; } }
+  formBusy = true; $("formGo").disabled = true; err.textContent = "";
+  try { await formSpec.onSubmit(v); closeForm(); }
+  catch (e) { err.textContent = e && e.message ? e.message : "Có lỗi xảy ra"; }
+  finally { formBusy = false; const b = $("formGo"); if (b) b.disabled = false; }
+}
+
+// =====================================================================
+// HÓA ĐƠN và DỊCH VỤ PHÁT SINH (Lễ tân, Quản lý)
+// =====================================================================
+let bill = null, billServices = [];
+async function openBill(id) {
+  try {
+    bill = await api("GET", `/api/admin/bookings/${id}/bill`);
+    billServices = bill.reservation_status === "CHECKED_IN" ? (await api("GET", "/api/admin/services?hotelId=" + bill.hotel_id)).filter(s => s.service_status === "ACTIVE") : [];
+  } catch (e) { fail(e); return; }
+  drawBill(); $("billOverlay").classList.add("open");
+}
+function closeBill() { $("billOverlay").classList.remove("open"); bill = null; }
+function drawBill() {
+  const b = bill, live = b.reservation_status === "CHECKED_IN";
+  const rooms = b.rooms.map(r => `<tr><td>${esc(r.room_label)}<div class="muted" style="font-size:11px">${esc(r.type_name)}</div></td><td>${fmtDate(r.checkin)} → ${fmtDate(r.checkout)}</td><td class="numr">${r.nights}</td><td class="numr">${fmtVND(r.nightly_price)}</td><td class="numr">${fmtVND(r.amount)}</td></tr>`).join("");
+  const svcs = b.services.map(s => `<tr><td>${esc(s.service_name)}<div class="muted" style="font-size:11px">${esc(s.usage_time)}${s.employee ? " · " + esc(s.employee) : ""}${s.note ? " · " + esc(s.note) : ""}</div></td><td>${esc(s.room_label)}</td><td class="numr">${Number(s.quantity)} ${esc(s.unit)}</td><td class="numr">${fmtVND(s.unit_price)}</td><td class="numr">${fmtVND(s.amount)}</td>
+    <td>${live ? `<button class="btn btn-sm btn-ghost" title="Xóa dòng này" onclick="removeSvc(${s.usage_id})">Xóa</button>` : ""}</td></tr>`).join("")
+    || `<tr><td colspan="6" class="muted">Chưa có dịch vụ phát sinh.</td></tr>`;
+  const add = live ? `<h3 style="font-size:14px;margin:18px 0 8px;">Thêm dịch vụ</h3>
+    <div class="fieldrow"><div class="field"><label>Dịch vụ</label><select id="svcSel">${billServices.map(s => `<option value="${s.service_id}">${esc(s.service_name)} — ${fmtVND(s.current_price)}/${esc(s.unit)}</option>`).join("") || `<option value="">(khách sạn chưa có dịch vụ)</option>`}</select></div>
+    <div class="field"><label>Số lượng</label><input id="svcQty" type="number" min="1" max="99" step="1" value="1"></div></div>
+    ${b.rooms.filter(r => r.room_booking_status === "ACTIVE").length > 1 ? `<div class="field"><label>Phòng dùng dịch vụ</label><select id="svcRoom">${b.rooms.filter(r => r.room_booking_status === "ACTIVE").map(r => `<option value="${r.reservation_room_id}">${esc(r.room_label)}</option>`).join("")}</select></div>` : ""}
+    <div class="field"><label>Ghi chú (không bắt buộc)</label><input id="svcNote" maxlength="200" placeholder="Ví dụ: 2 suất sáng cho phòng 305"></div>
+    <div class="ferr" id="svcErr"></div>
+    <button class="btn btn-gold" id="svcAdd" onclick="addSvc()">Thêm dịch vụ</button>` : "";
+  const due = Number(b.due), canPay = due > 0 && b.reservation_status !== "COMPLETED" && b.reservation_status !== "CANCELLED";
+  $("billBox").innerHTML = `<h2>Hóa đơn ${esc(b.reservation_code)}</h2>
+    <div class="mroom">${esc(b.customer_name)} · ${esc(b.hotel_name)} · ${badge(RES_VN[b.reservation_status])}</div>
+    <div class="bill"><div class="scrollx"><table><thead><tr><th>Phòng</th><th>Thời gian</th><th class="numr">Đêm</th><th class="numr">Đơn giá</th><th class="numr">Thành tiền</th></tr></thead><tbody>${rooms}</tbody></table></div>
+    <h3 style="font-size:14px;margin:16px 0 4px;">Dịch vụ phát sinh</h3>
+    <div class="scrollx"><table><thead><tr><th>Dịch vụ</th><th>Phòng</th><th class="numr">Số lượng</th><th class="numr">Đơn giá</th><th class="numr">Thành tiền</th><th></th></tr></thead><tbody>${svcs}</tbody></table></div>
+    <table style="margin-top:10px;"><tbody>
+      <tr class="tot"><td>Tiền phòng</td><td>${fmtVND(b.roomTotal)}</td></tr>
+      <tr class="tot"><td>Dịch vụ phát sinh</td><td>${fmtVND(b.serviceTotal)}</td></tr>
+      <tr class="tot"><td><b>Tổng cộng</b></td><td>${fmtVND(b.total)}</td></tr>
+      <tr class="tot"><td>Đã thanh toán</td><td>${fmtVND(b.paid)}</td></tr>
+      <tr class="tot"><td><b>Còn phải thu</b></td><td style="font-size:16px;">${fmtVND(b.due)}</td></tr></tbody></table></div>
+    ${add}
+    <div class="modalfoot">${canPay ? `<button class="btn" id="billPay" onclick="payBill()">Thu đủ ${fmtVND(b.due)}</button>` : ""}<button class="btn btn-ghost" onclick="closeBill()">Đóng</button></div>`;
+}
+async function addSvc() {
+  const err = $("svcErr"), btn = $("svcAdd"); err.textContent = "";
+  const serviceId = $("svcSel").value, quantity = parseInt($("svcQty").value, 10), sr = $("svcRoom");
+  if (!serviceId) { err.textContent = "Hãy chọn dịch vụ"; return; }
+  if (!(quantity >= 1 && quantity <= 99)) { err.textContent = "Số lượng phải từ 1 đến 99"; return; }
+  btn.disabled = true;
+  try {
+    bill = await api("POST", `/api/admin/bookings/${bill.reservation_id}/services`, { serviceId: Number(serviceId), quantity, note: $("svcNote").value || null, reservationRoomId: sr ? Number(sr.value) : null });
+    toast("Đã thêm dịch vụ"); drawBill(); refreshAdmin(true);
+  } catch (e) { err.textContent = e.message || "Có lỗi xảy ra"; btn.disabled = false; }
+}
+async function removeSvc(usageId) {
+  if (!confirm("Xóa dòng dịch vụ này khỏi hóa đơn?")) return;
+  try { bill = await api("DELETE", `/api/admin/bookings/${bill.reservation_id}/services/${usageId}`); toast("Đã xóa dịch vụ"); drawBill(); refreshAdmin(true); }
+  catch (e) { fail(e); }
+}
+async function payBill() {
+  const btn = $("billPay"); if (btn) btn.disabled = true;
+  try {
+    await api("POST", `/api/admin/bookings/${bill.reservation_id}/pay`, {});
+    bill = await api("GET", `/api/admin/bookings/${bill.reservation_id}/bill`); toast("Đã thu tiền"); drawBill(); refreshAdmin(true);
+  } catch (e) { fail(e); if (btn) btn.disabled = false; }
+}
+
+// =====================================================================
+// BÁO CÁO (chỉ Quản lý) và biểu đồ SVG
+// =====================================================================
+// Trục chia 4 khoảng đều, mỗi khoảng là 1, 2, 5 hoặc 10 nhân lũy thừa của 10 (nhãn trục tròn, không lẻ)
+function niceMax(v) { if (!(v > 0)) return 4; const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p * 4; }
+function fmtShort(n) { n = Number(n || 0); const a = Math.abs(n); if (a >= 1e9) return +(n / 1e9).toFixed(2) + " tỷ"; if (a >= 1e6) return +(n / 1e6).toFixed(1) + " tr"; if (a >= 1e3) return Math.round(n / 1e3) + " k"; return String(Math.round(n)); }
+function fmtPct(n) { return Number(n || 0).toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%"; }
+function svgEl(name, attrs, parent) { const e = document.createElementNS("http://www.w3.org/2000/svg", name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function makeTip(host) {
+  let tip = host.querySelector(".tip"); if (!tip) { tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip); }
+  return {
+    show(title, value, rows, x, y) {
+      tip.textContent = "";
+      const t = document.createElement("div"); t.className = "tt"; t.textContent = title; tip.appendChild(t);
+      const v = document.createElement("div"); v.className = "tv"; v.textContent = value; tip.appendChild(v);
+      (rows || []).forEach(([k, val]) => { const r = document.createElement("div"); r.className = "tr"; const a = document.createElement("span"); a.textContent = k; const b = document.createElement("b"); b.textContent = val; r.appendChild(a); r.appendChild(b); tip.appendChild(r); });
+      tip.style.display = "block";
+      const w = tip.offsetWidth, hostW = host.clientWidth; let left = x + 12; if (left + w > hostW) left = Math.max(0, x - w - 12);
+      tip.style.left = left + "px"; tip.style.top = Math.max(0, y - 10) + "px";
+    },
+    hide() { tip.style.display = "none"; }
+  };
+}
+function chartFrame(host, W, H, m, max, yFmt) {
+  host.textContent = "";
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host), pw = W - m.l - m.r, ph = H - m.t - m.b;
+  for (let i = 0; i <= 4; i++) {
+    const y = m.t + ph - ph * i / 4;
+    svgEl("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: "gridl" }, svg);
+    const t = svgEl("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", class: "axt" }, svg); t.textContent = yFmt(max * i / 4);
+  }
+  return { svg, pw, ph };
+}
+// Cột: mỗi mục một cột, hover/focus hiện chú giải. items = [{label, value, tip: [[tên, giá trị], ...]}]
+function drawBars(host, items, o) {
+  const W = Math.max(320, host.clientWidth || 640), H = 280, m = { l: 58, r: 10, t: 12, b: 34 };
+  if (!items.length || items.every(i => !(i.value > 0))) { host.innerHTML = `<p class="muted" style="margin:6px 0;">${esc(o.empty || "Không có dữ liệu trong khoảng này.")}</p>`; return; }
+  const max = niceMax(Math.max(...items.map(i => i.value))), { svg, pw, ph } = chartFrame(host, W, H, m, max, o.yFmt || fmtShort);
+  const slot = pw / items.length, bw = Math.max(2, Math.min(56, slot * 0.72)), step = Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor(pw / 64))));
+  const tip = makeTip(host);
+  items.forEach((it, i) => {
+    const h = ph * it.value / max, x = m.l + slot * i + (slot - bw) / 2, y = m.t + ph - h, r = Math.min(4, bw / 2, h);
+    if (h > 0) {
+      const d = `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + bw - r} Q${x + bw},${y} ${x + bw},${y + r} V${y + h} Z`;
+      it._bar = svgEl("path", { d, class: "bar" }, svg);
+    }
+    if (i % step === 0) { const t = svgEl("text", { x: x + bw / 2, y: H - 12, "text-anchor": "middle", class: "axt" }, svg); t.textContent = it.label.length > 16 ? it.label.slice(0, 15) + "…" : it.label; }
+    const hit = svgEl("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ph, class: "hit", tabindex: 0, "aria-label": `${it.label}: ${o.fmt(it.value)}` }, svg);
+    const on = ev => { if (it._bar) it._bar.classList.add("hov"); const box = host.getBoundingClientRect(); const cx = ev.clientX != null && ev.type.startsWith("pointer") ? ev.clientX - box.left : (x + bw / 2) * box.width / W; tip.show(it.label, o.fmt(it.value), it.tip, cx, m.t + ph - h); };
+    const off = () => { if (it._bar) it._bar.classList.remove("hov"); tip.hide(); };
+    hit.addEventListener("pointermove", on); hit.addEventListener("pointerleave", off); hit.addEventListener("focus", on); hit.addEventListener("blur", off);
+  });
+}
+// Đường: điểm theo thứ tự, con trỏ tìm điểm gần nhất. items = [{label, value}]
+function drawLine(host, items, o) {
+  const W = Math.max(320, host.clientWidth || 640), H = 260, m = { l: 46, r: 12, t: 12, b: 32 };
+  if (!items.length || items.every(i => !(i.value > 0))) { host.innerHTML = `<p class="muted" style="margin:6px 0;">${esc(o.empty || "Không có dữ liệu trong khoảng này.")}</p>`; return; }
+  const max = niceMax(Math.max(4, ...items.map(i => i.value))), { svg, pw, ph } = chartFrame(host, W, H, m, max, v => String(Math.round(v)));
+  const n = items.length, px = i => m.l + (n === 1 ? pw / 2 : pw * i / (n - 1)), py = v => m.t + ph - ph * v / max;
+  const pts = items.map((it, i) => `${px(i).toFixed(1)},${py(it.value).toFixed(1)}`);
+  svgEl("path", { d: `M${px(0)},${m.t + ph} L${pts.join(" L")} L${px(n - 1)},${m.t + ph} Z`, class: "area" }, svg);
+  svgEl("polyline", { points: pts.join(" "), class: "line" }, svg);
+  const step = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 64))));
+  items.forEach((it, i) => { if (i % step === 0) { const t = svgEl("text", { x: px(i), y: H - 10, "text-anchor": "middle", class: "axt" }, svg); t.textContent = it.label; } });
+  const cross = svgEl("line", { y1: m.t, y2: m.t + ph, class: "cross", style: "display:none" }, svg), dot = svgEl("circle", { r: 4.5, class: "dot", style: "display:none" }, svg), tip = makeTip(host);
+  const hit = svgEl("rect", { x: m.l, y: m.t, width: pw, height: ph, class: "hit", tabindex: 0, "aria-label": "Biểu đồ theo ngày, dùng chuột hoặc phím mũi tên để xem từng ngày" }, svg);
+  let cur = n - 1;
+  const show = i => { cur = Math.max(0, Math.min(n - 1, i)); const it = items[cur], x = px(cur); cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.style.display = ""; dot.setAttribute("cx", x); dot.setAttribute("cy", py(it.value)); dot.style.display = "";
+    tip.show(it.full || it.label, o.fmt(it.value), it.tip, x * host.clientWidth / W, py(it.value)); };
+  hit.addEventListener("pointermove", ev => { const box = host.getBoundingClientRect(), x = (ev.clientX - box.left) * W / box.width; show(Math.round((x - m.l) / (n === 1 ? 1 : pw / (n - 1)))); });
+  hit.addEventListener("pointerleave", () => { cross.style.display = "none"; dot.style.display = "none"; tip.hide(); });
+  hit.addEventListener("focus", () => show(cur)); hit.addEventListener("blur", () => { cross.style.display = "none"; dot.style.display = "none"; tip.hide(); });
+  hit.addEventListener("keydown", ev => { if (ev.key === "ArrowLeft") { show(cur - 1); ev.preventDefault(); } if (ev.key === "ArrowRight") { show(cur + 1); ev.preventDefault(); } });
+}
+function kpi(el, pairs) { el.innerHTML = pairs.map(([l, n]) => `<div class="stat"><div class="n" style="font-size:26px;">${n}</div><div class="l">${l}</div></div>`).join(""); }
+function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function presetRange(kind) {
+  const t = new Date();
+  if (kind === "month") return [ymd(new Date(t.getFullYear(), t.getMonth(), 1)), ymd(t)];
+  if (kind === "year") return [ymd(new Date(t.getFullYear(), 0, 1)), ymd(t)];
+  return [isoLocal(-(Number(kind) - 1)), isoLocal(0)];
+}
+const PRESETS = [["7", "7 ngày"], ["30", "30 ngày"], ["90", "90 ngày"], ["month", "Tháng này"], ["year", "Năm nay"]];
+function mountChips(id, fromId, toId, onPick, active) {
+  $(id).innerHTML = PRESETS.map(([k, l]) => `<button type="button" class="chip ${k === active ? "active" : ""}" data-k="${k}">${l}</button>`).join("");
+  $(id).querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    $(id).querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
+    const [f, t] = presetRange(b.dataset.k); $(fromId).value = f; $(toId).value = t; onPick(b.dataset.k);
+  }));
+}
+function clearChips(id) { $(id).querySelectorAll(".chip").forEach(x => x.classList.remove("active")); }
+
+// ---- doanh thu
+let rvInit = false, rvData = null;
+async function initRevenue() {
+  if (!rvInit) {
+    rvInit = true; await loadHotelsAll(); fillHotelSelect("rvHotel", false);
+    mountChips("rvChips", "rvFrom", "rvTo", k => { $("rvGroup").value = (k === "7" || k === "30") ? "day" : "month"; loadRevenue(); }, "year");
+    ["rvFrom", "rvTo"].forEach(id => $(id).addEventListener("change", () => clearChips("rvChips")));
+    const [f, t] = presetRange("year"); $("rvFrom").value = f; $("rvTo").value = t; $("rvGroup").value = "month";
+  }
+  await loadRevenue();
+}
+async function loadRevenue() {
+  const p = new URLSearchParams({ from: $("rvFrom").value, to: $("rvTo").value, groupBy: $("rvGroup").value });
+  if ($("rvHotel").value) p.set("hotelId", $("rvHotel").value);
+  try { rvData = await api("GET", "/api/admin/reports/revenue?" + p); } catch (e) { fail(e); return; }
+  drawRevenue();
+}
+function bucketLabel(b, g) { if (g === "day") { const m = String(b).match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? m[2] + "/" + m[1] : b; } if (g === "month") { const m = String(b).match(/^(\d{4})-(\d{2})$/); return m ? m[2] + "/" + m[1] : b; } return b; }
+function drawRevenue() {
+  const r = rvData; if (!r) return; const t = r.totals, g = r.groupBy;
+  kpi($("rvKpi"), [["Doanh thu", fmtVND(t.total_revenue)], ["Tiền phòng", fmtVND(t.room_revenue)], ["Dịch vụ phát sinh", fmtVND(t.service_revenue)], ["Đã thu", fmtVND(t.collected)], ["Đơn đã trả phòng", t.orders]]);
+  const word = g === "day" ? "ngày" : g === "month" ? "tháng" : "khách sạn";
+  $("rvChartTitle").textContent = "Doanh thu theo " + word; $("rvKeyHead").textContent = g === "hotel" ? "Khách sạn" : g === "day" ? "Ngày" : "Tháng";
+  const items = r.rows.map(x => ({ label: bucketLabel(x.bucket, g), value: Number(x.total_revenue), tip: [["Tiền phòng", fmtVND(x.room_revenue)], ["Dịch vụ", fmtVND(x.service_revenue)], ["Đã thu", fmtVND(x.collected)], ["Số đơn", String(x.orders)]] }));
+  drawBars($("rvChart"), items, { fmt: fmtVND, empty: "Chưa có đơn nào trả phòng trong khoảng này." });
+  $("rvBody").innerHTML = r.rows.map(x => `<tr><td>${esc(bucketLabel(x.bucket, g))}</td><td class="numr">${x.orders}</td><td class="numr">${fmtVND(x.room_revenue)}</td><td class="numr">${fmtVND(x.service_revenue)}</td><td class="numr"><b>${fmtVND(x.total_revenue)}</b></td><td class="numr">${fmtVND(x.collected)}</td></tr>`).join("")
+    + (r.rows.length ? `<tr><td><b>Tổng</b></td><td class="numr"><b>${t.orders}</b></td><td class="numr"><b>${fmtVND(t.room_revenue)}</b></td><td class="numr"><b>${fmtVND(t.service_revenue)}</b></td><td class="numr"><b>${fmtVND(t.total_revenue)}</b></td><td class="numr"><b>${fmtVND(t.collected)}</b></td></tr>` : `<tr><td colspan="6" class="muted">Không có dữ liệu trong khoảng này.</td></tr>`);
+}
+
+// ---- công suất phòng
+let ocInit = false, ocData = null;
+async function initOccupancy() {
+  if (!ocInit) {
+    ocInit = true; await loadHotelsAll(); fillHotelSelect("ocHotel", false);
+    mountChips("ocChips", "ocFrom", "ocTo", () => loadOccupancy(), "30");
+    ["ocFrom", "ocTo"].forEach(id => $(id).addEventListener("change", () => clearChips("ocChips")));
+    const [f, t] = presetRange("30"); $("ocFrom").value = f; $("ocTo").value = t;
+  }
+  await loadOccupancy();
+}
+async function loadOccupancy() {
+  const p = new URLSearchParams({ from: $("ocFrom").value, to: $("ocTo").value });
+  if ($("ocHotel").value) p.set("hotelId", $("ocHotel").value);
+  try { ocData = await api("GET", "/api/admin/reports/occupancy?" + p); } catch (e) { fail(e); return; }
+  drawOccupancy();
+}
+function drawOccupancy() {
+  const r = ocData; if (!r) return; const t = r.totals;
+  kpi($("ocKpi"), [["Công suất chung", fmtPct(t.rate)], ["Đêm phòng có khách", t.occupied_nights], ["Tổng số phòng", t.rooms], ["Số ngày", t.days]]);
+  $("ocHotels").innerHTML = r.hotels.filter(h => Number(h.rooms) > 0).map(h => `<div class="meterrow"><div>${esc(h.hotel_name)}<div class="muted" style="font-size:11.5px;">${h.rooms} phòng</div></div>
+    <div class="meter" role="img" aria-label="${esc(h.hotel_name)}: ${fmtPct(h.rate)}"><i style="width:${Math.min(100, Number(h.rate))}%"></i></div>
+    <div class="numr"><b>${fmtPct(h.rate)}</b> <span class="muted" style="font-size:12px;">${h.occupied_nights} / ${h.capacity_nights} đêm</span></div></div>`).join("") || `<p class="muted">Không có khách sạn phù hợp.</p>`;
+  const total = Number(t.rooms) || 0;
+  drawLine($("ocChart"), r.daily.map(d => { const m = String(d.day).match(/^(\d{4})-(\d{2})-(\d{2})$/); return { label: m ? m[3] + "/" + m[2] : d.day, full: m ? `${m[3]}/${m[2]}/${m[1]}` : d.day, value: Number(d.occupied),
+    tip: total ? [["Công suất ngày", fmtPct(Number(d.occupied) * 100 / total)], ["Tổng số phòng", String(total)]] : [] }; }), { fmt: v => v + " phòng có khách", empty: "Chưa có phòng nào có khách trong khoảng này." });
+}
+window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz = setTimeout(() => { if (rvData && $("tab-a-revenue").style.display !== "none") drawRevenue(); if (ocData && $("tab-a-occupancy").style.display !== "none") drawOccupancy(); }, 200); });
+
 // ---------------- ngày và khởi tạo ----------------
 (function paintDates() {
   const s = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
   $("dateK").textContent = s; $("dateA").textContent = s;
 })();
 (async function init() {
+  if (session && session.role === "ADMIN") { goAdminPage(session); return; }
   if (session) { try { await enterApp(); return; } catch (e) { clearSession(); } }
+  try { const a = JSON.parse(sessionStorage.getItem(ADMIN_KEY) || "null"); if (a && a.role === "ADMIN") { location.replace("admin.html"); return; } } catch (e) { /* bỏ qua */ }
   showScreen("login");
 })();
 </script>

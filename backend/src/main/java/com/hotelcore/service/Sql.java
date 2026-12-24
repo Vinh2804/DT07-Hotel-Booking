@@ -5,15 +5,25 @@ final class Sql {
 
     private Sql() {}
 
-    static final String LOGIN = """
+    private static final String LOGIN_BASE = """
             SELECT a.account_id, a.password_hash, a.account_status, r.role_name, a.customer_id, a.employee_id,
                    COALESCE(c.full_name, e.full_name) AS full_name
               FROM accounts a
               JOIN roles r ON r.role_id = a.role_id
               LEFT JOIN customers c ON c.customer_id = a.customer_id
               LEFT JOIN employees e ON e.employee_id = a.employee_id
-             WHERE lower(a.username) = lower(?)
             """;
+
+    /** Đăng nhập đúng tên tài khoản (không phân biệt hoa thường). */
+    static final String LOGIN = LOGIN_BASE + " WHERE lower(a.username) = lower(?)";
+
+    /** Dạng viết tắt "tên@nhanvien": phần trước @ khớp tên tài khoản của Quản lý hoặc Lễ tân. */
+    static final String LOGIN_ALIAS_STAFF = LOGIN_BASE
+            + " WHERE split_part(lower(a.username), '@', 1) = lower(?) AND r.role_name IN ('MANAGER', 'RECEPTIONIST')";
+
+    /** Dạng viết tắt "tên@quantri": phần trước @ khớp tên tài khoản Quản trị. */
+    static final String LOGIN_ALIAS_ADMIN = LOGIN_BASE
+            + " WHERE split_part(lower(a.username), '@', 1) = lower(?) AND r.role_name = 'ADMIN'";
 
     static final String HOTELS = """
             SELECT hotel_id, hotel_code, hotel_name, city
@@ -71,7 +81,10 @@ final class Sql {
                               WHERE rr.reservation_id = r.reservation_id), '') AS rooms_label,
                    COALESCE((SELECT SUM(rr.nightly_price * (rr.checkout_date - rr.checkin_date))
                                FROM reservation_rooms rr WHERE rr.reservation_id = r.reservation_id), 0) AS total_all,
-                   COALESCE((SELECT SUM(rr.nightly_price * (rr.checkout_date - rr.checkin_date))
+                   COALESCE((SELECT SUM(rr.nightly_price * (rr.checkout_date - rr.checkin_date)
+                                        + COALESCE((SELECT ROUND(SUM(su.quantity * COALESCE(su.unit_price, 0)), 0)
+                                                      FROM service_usages su
+                                                     WHERE su.reservation_room_id = rr.reservation_room_id), 0))
                                FROM reservation_rooms rr
                               WHERE rr.reservation_id = r.reservation_id AND rr.room_booking_status <> 'CANCELLED'), 0) AS payable,
                    COALESCE((SELECT SUM(p.amount) FROM payments p
@@ -110,9 +123,13 @@ final class Sql {
     static final String REVENUE = "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payment_status = 'SUCCESS'";
     static final String BOOKINGS_PER_HOTEL = "SELECT hotel_id, COUNT(*) FROM reservations GROUP BY hotel_id";
 
+    /** Phải thu = tiền phòng + dịch vụ phát sinh của các dòng phòng chưa hủy. */
     static final String PAYABLE = """
-            SELECT COALESCE(SUM(nightly_price * (checkout_date - checkin_date)), 0)
-              FROM reservation_rooms WHERE reservation_id = ? AND room_booking_status <> 'CANCELLED'
+            SELECT COALESCE(SUM(rr.nightly_price * (rr.checkout_date - rr.checkin_date)
+                                + COALESCE((SELECT ROUND(SUM(su.quantity * COALESCE(su.unit_price, 0)), 0)
+                                              FROM service_usages su
+                                             WHERE su.reservation_room_id = rr.reservation_room_id), 0)), 0)
+              FROM reservation_rooms rr WHERE rr.reservation_id = ? AND rr.room_booking_status <> 'CANCELLED'
             """;
     static final String PAID = "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE reservation_id = ? AND payment_status = 'SUCCESS'";
 

@@ -1,5 +1,6 @@
 package com.hotelcore.config;
 
+import com.hotelcore.security.Permissions;
 import com.hotelcore.security.Session;
 import com.hotelcore.security.SessionStore;
 import jakarta.servlet.http.HttpServletRequest;
@@ -7,7 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-/** Kiểm tra Bearer token cho mọi đường dẫn /api (trừ đăng nhập); /api/admin chỉ dành cho nhân viên. */
+/** Kiểm tra Bearer token cho mọi đường dẫn /api (trừ đăng nhập) và phân quyền theo vai trò (xem Permissions). */
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
 
@@ -32,8 +33,10 @@ public class AuthInterceptor implements HandlerInterceptor {
             reject(response, 401, "UNAUTHORIZED", "Chưa đăng nhập hoặc phiên đã hết hạn");
             return false;
         }
-        if ((path.startsWith("/api/admin/") || path.startsWith("/api/v1/admin/")) && !session.isStaff()) {
-            reject(response, 403, "FORBIDDEN", "Chỉ nhân viên mới được dùng chức năng quản trị");
+        String normalized = path.startsWith("/api/v1/") ? "/api/" + path.substring("/api/v1/".length()) : path;
+        String denied = Permissions.check(session, request.getMethod(), normalized);
+        if (denied != null) {
+            reject(response, 403, "FORBIDDEN", denied);
             return false;
         }
         request.setAttribute("session", session);

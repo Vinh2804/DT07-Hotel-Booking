@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HotelCore — Cổng Quản trị hệ thống</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brown-950:#241407; --brown-900:#3a2410; --brown-800:#58391c;
+    --gold-500:#c9a227; --gold-400:#e4c988; --gold-100:#faf1dc;
+    --amber-500:#bd6a2e; --amber-100:#f5e0c6;
+    --paper:#f8f4ec; --card:#ffffff; --ink-900:#2a2016; --ink-600:#7a6b58; --line:#e8e0d1;
+    --ok:#8f6a16; --ok-bg:#faf1dc; --warn:#9c5420; --warn-bg:#f5e0c6; --bad:#52341a; --bad-bg:#e8d8c4;
+    color-scheme: light;
+    box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#1c140d; --card:#271d14; --ink-900:#f1e9da; --ink-600:#b3a28a; --line:#3d3123;
+      --ok:#eccf85; --ok-bg:#3a2d12; --warn:#e8a872; --warn-bg:#3d2712; --bad:#d7c3ab; --bad-bg:#3a2a1c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#1c140d; --card:#271d14; --ink-900:#f1e9da; --ink-600:#b3a28a; --line:#3d3123;
+    --ok:#eccf85; --ok-bg:#3a2d12; --warn:#e8a872; --warn-bg:#3d2712; --bad:#d7c3ab; --bad-bg:#3a2a1c;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%;}
+  body{height:100%; margin:0; background:var(--paper); color:var(--ink-900); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:14.5px; line-height:1.5;}
+  h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif; font-weight:600; margin:0;}
+  img{max-width:100%;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  table{border-collapse:collapse; width:100%;}
+  .scrollx{overflow-x:auto;}
+
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brown-950);z-index:60;}
+
+  /* ---- role switch bar ---- */
+  .rolebar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--brown-950);
+    padding:calc(10px + env(safe-area-inset-top,0px)) 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .rolebar .brandmini{color:#f3ead7;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;}
+  .rolebar .brandmini .dot{width:7px;height:7px;border-radius:50%;background:var(--gold-400);}
+  .logoutbtn{display:none;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--gold-400);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;transition:background .15s;}
+  .logoutbtn:hover{background:rgba(255,255,255,.12);}
+  .logoutbtn.show{display:inline-flex;}
+
+  /* ---- login screen ---- */
+  .loginscreen{min-height:100vh;display:flex;}
+  .loginscreen .leftpanel{flex:1 1 44%;background:var(--brown-950);color:#f2ead9;position:relative;overflow:hidden;display:none;}
+  .loginscreen .leftpanel .archpattern{position:absolute;inset:0;color:var(--gold-400);}
+  .loginscreen .leftpanel .lpcontent{position:relative;z-index:1;height:100%;padding:64px 46px 46px;display:flex;flex-direction:column;justify-content:space-between;}
+  .loginscreen .leftpanel .lpword{font-family:'Fraunces',serif;font-size:30px;font-weight:700;}
+  .loginscreen .leftpanel .lpquote{font-family:'Fraunces',serif;font-style:italic;font-size:19px;line-height:1.55;color:#e9dcc0;max-width:320px;}
+  .loginscreen .leftpanel .lpby{font-size:11.5px;color:#b89f87;margin-top:14px;letter-spacing:.03em;}
+  .loginscreen .rightpanel{flex:1 1 56%;display:flex;align-items:center;justify-content:center;padding:70px 26px 30px;background:var(--paper);}
+  .loginformbox{width:100%;max-width:320px;}
+  .loginformbox .mobilebrand{display:flex;align-items:center;gap:10px;margin-bottom:26px;}
+  .loginformbox h2{font-size:21px;margin-bottom:4px;}
+  .loginformbox .sublede{font-size:13px;color:var(--ink-600);margin-bottom:20px;}
+  .roletabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:22px;gap:2px;}
+  .roletab{flex:1;border:none;background:transparent;padding:9px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink-600);transition:background .15s,color .15s;}
+  .roletab.active{background:var(--brown-950);color:#fff;}
+  .loginhint{font-size:11.5px;color:var(--ink-600);margin-top:16px;line-height:1.5;}
+  @media(min-width:760px){ .loginscreen .leftpanel{display:block;} .loginformbox .mobilebrand{display:none;} }
+
+  .view{display:none; padding-top:52px; min-height:100%;}
+  .view.active{display:flex;}
+  .shell{display:flex;width:100%;min-height:calc(100vh - 52px);}
+
+  /* ---- sidebar (shared pattern) ---- */
+  .sidebar{width:252px;flex-shrink:0;background:var(--brown-950);color:#e4d6c4;padding:20px 16px;display:flex;flex-direction:column;gap:22px;box-shadow:6px 0 24px -18px rgba(0,0,0,.4);position:relative;z-index:5;}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff;}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(155deg,var(--gold-400),var(--gold-500));display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:16px;color:var(--brown-950);box-shadow:0 2px 6px rgba(0,0,0,.25);}
+  .brand .word{font-family:'Fraunces',serif;font-size:18px;font-weight:700;line-height:1.1;}
+  .brand .sub{font-size:11px;color:#b89f87;font-weight:500;}
+  .statuspill{display:inline-flex;align-items:center;gap:6px;background:var(--brown-900);border:1px solid #5c3f1e;border-radius:999px;padding:6px 10px;font-size:11.5px;color:var(--gold-400);width:fit-content;}
+  .statuspill .dot{width:6px;height:6px;border-radius:50%;background:var(--gold-400);}
+  .navlabel{font-size:11px;letter-spacing:.04em;color:#a98f74;font-weight:600;margin-bottom:6px;}
+  .navitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:500;color:#cdbaa4;border:none;background:transparent;width:100%;text-align:left;transition:background .15s,color .15s;}
+  .navitem:hover{background:var(--brown-900);}
+  .navitem.active{background:var(--brown-900);color:#fff;box-shadow:inset 3px 0 0 var(--gold-400);}
+  .navitem .ic{flex-shrink:0;}
+  .sidenote{margin-top:auto;background:var(--brown-900);border:1px solid #5c3f1e;border-radius:12px;padding:12px;font-size:12px;color:#b7a08a;}
+  .sidenote b{color:#f1e6d2;display:block;margin-bottom:3px;font-size:12.5px;}
+
+  /* ---- topbar ---- */
+  .topbar{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--card);}
+  .search{flex:1;max-width:380px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;color:var(--ink-600);}
+  .search input{border:none;background:transparent;outline:none;width:100%;font-size:13.5px;color:var(--ink-900);font-family:inherit;}
+  .topbar .spacer{flex:1;}
+  .topdate{font-size:13px;color:var(--ink-600);white-space:nowrap;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold-100);color:var(--brown-950);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .who b{display:block;font-size:13px;}
+  .who span{font-size:11.5px;color:var(--ink-600);}
+
+  .content{flex:1;padding:26px 28px 60px;overflow-y:auto;}
+  .eyebrow{font-size:11.5px;letter-spacing:.04em;color:var(--ink-600);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px;}
+  .eyebrow::before{content:"";display:inline-block;width:14px;height:2px;background:currentColor;flex-shrink:0;}
+  .pagetitle{font-size:26px;margin-bottom:4px;}
+  .pagesub{color:var(--ink-600);font-size:13.5px;margin-bottom:22px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 2px rgba(36,20,7,.05),0 10px 24px -16px rgba(36,20,7,.2);}
+  .card + .card{margin-top:18px;}
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .toolbar select, .toolbar input[type=text]{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-900);font-size:13.5px;font-family:inherit;}
+  .toolbar input[type=text]{min-width:220px;}
+
+  .statrow{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(36,20,7,.05),0 10px 24px -16px rgba(36,20,7,.2);margin-bottom:18px;overflow:hidden;}
+  .statrow .stat{flex:1;padding:18px 20px;position:relative;}
+  .statrow .stat+.stat::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--line);}
+  .statrow .stat .n{font-family:'Fraunces',serif;font-size:32px;color:var(--brown-950);}
+  .statrow .stat .l{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-600);margin-top:4px;}
+
+  th{text-align:left;font-size:11.5px;color:var(--ink-600);font-weight:600;padding:0 12px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:13px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tbody tr{transition:background .12s;} tbody tr:hover td{background:var(--paper);}
+  .muted{color:var(--ink-600);}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;font-size:12px;font-weight:600;}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+  .b-ok{background:var(--ok-bg);color:var(--ok);} .b-warn{background:var(--warn-bg);color:var(--warn);}
+  .b-bad{background:var(--bad-bg);color:var(--bad);}
+
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink-900);padding:8px 13px;border-radius:9px;font-size:12.5px;font-weight:600;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;}
+  .btn:hover{background:var(--paper);transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn-gold{background:var(--gold-500);border-color:var(--gold-500);color:var(--brown-950);box-shadow:0 1px 2px rgba(36,20,7,.12);}
+  .btn-gold:hover{box-shadow:0 6px 16px -4px rgba(201,162,39,.55);}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--ink-600);}
+  .btn-sm{padding:6px 10px;font-size:12px;}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  button:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--gold-500);outline-offset:2px;}
+
+  /* ---- customer home ---- */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--brown-950),var(--brown-800));color:#f2ead9;border-radius:18px;padding:34px;margin-bottom:22px;}
+  .heropattern{position:absolute;inset:0;color:var(--gold-400);z-index:0;pointer-events:none;}
+  .herocontent{position:relative;z-index:1;}
+  .hero h1{font-size:30px;color:#fff;max-width:480px;letter-spacing:-.01em;}
+  .hero p{color:#d9c7a9;margin-top:8px;max-width:460px;font-size:14px;}
+  .quickfind{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px;margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:end;}
+  .quickfind label{display:block;font-size:11.5px;color:#c7b38d;margin-bottom:5px;}
+  .quickfind input,.quickfind select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-family:inherit;}
+
+  .roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;}
+  .roomcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(36,20,7,.05);transition:transform .15s ease,box-shadow .15s ease;}
+  .roomcard:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(36,20,7,.4);}
+  .roomcard .pic{height:92px;display:flex;align-items:center;justify-content:center;}
+  .roomcard .pic.don{background:#f1e6da;color:#8a6b47;} .roomcard .pic.doi{background:var(--gold-100);color:var(--ok);} .roomcard .pic.gd{background:var(--amber-100);color:var(--warn);} .roomcard .pic.suite{background:#e9d6c4;color:var(--bad);}
+  .roomcard .body{padding:14px;}
+  .roomcard h3{font-size:16px;}
+  .roomcard .meta{font-size:12.5px;color:var(--ink-600);margin:4px 0 10px;}
+  .roomcard .price{font-weight:700;font-size:15px;}
+  .roomcard .price span{font-weight:500;font-size:12px;color:var(--ink-600);}
+  .roomcard .footrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+
+  /* ---- modal ---- */
+  .overlay{position:fixed;inset:0;background:rgba(20,12,5,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:70;padding:20px;}
+  .overlay.open{display:flex;}
+  .modal{background:var(--card);border-radius:16px;padding:24px;max-width:420px;width:100%;box-shadow:0 24px 60px -20px rgba(20,12,5,.45);}
+  .modal h2{font-size:19px;margin-bottom:3px;}
+  .modal .mroom{font-size:13px;color:var(--ink-600);margin-bottom:16px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;}
+  .field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-900);font-size:13.5px;font-family:inherit;}
+  .fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--brown-950);color:#f3ead7;padding:12px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;border:1px solid var(--gold-500);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .menubtn{display:none;border:1px solid var(--line);background:var(--card);color:var(--ink-900);border-radius:9px;padding:6px 10px;font-size:16px;line-height:1;}
+  @media(max-width:880px){
+    .menubtn{display:inline-flex;align-items:center;}
+    .sidebar{position:fixed;left:-260px;top:52px;bottom:0;z-index:40;transition:left .2s;box-shadow:0 0 0 2000px rgba(0,0,0,0);}
+    .sidebar.open{left:0;}
+    .statrow{flex-wrap:wrap;} .statrow .stat{flex:1 1 50%;border-bottom:1px solid var(--line);} .statrow .stat+.stat::before{display:none;}
+    .quickfind{grid-template-columns:1fr 1fr;}
+    .content{padding:18px;}
+    .topbar{padding:12px 16px;gap:10px;}
+    .search{max-width:none;min-width:0;}
+    .topdate,.who{display:none;}
+    .topbar .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;margin:0;}
+    .rolebar .brandmini{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12.5px;}
+    .rolebar .brandmini .dot{display:inline-block;margin-right:7px;}
+    .logoutbtn{white-space:nowrap;flex-shrink:0;}
+    .toolbar input[type=text]{min-width:0;flex:1 1 140px;}
+  }
+  /* ---- riêng cho cổng Quản trị ---- */
+  .rolecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:18px;}
+  .rolecard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+  .rolecard h3{font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .rolecard .cnt{font-size:12px;color:var(--ink-600);font-family:Inter,sans-serif;font-weight:600;}
+  .rolecard ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink-900);}
+  .rolecard li{margin:3px 0;}
+  .banner{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px;background:var(--card);}
+  .banner.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent;}
+  .banner.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent;}
+  .banner.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent;}
+  .banner b{font-weight:700;}
+  .btn-danger{background:#8b2a1a;border-color:#8b2a1a;color:#fff;}
+  .btn-danger:hover{background:#a23220;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;}
+  .rowsel{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink-900);font-size:12.5px;font-family:inherit;}
+  .toolbar input[type=date]{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-900);font-size:13.5px;font-family:inherit;}
+  code.pw{display:block;font-size:18px;letter-spacing:.08em;padding:12px;border:1px dashed var(--gold-500);border-radius:10px;background:var(--paper);text-align:center;user-select:all;margin:12px 0;}
+  .detail{font-size:12px;color:var(--ink-600);max-width:340px;word-break:break-word;}
+  .modal.wide{max-width:520px;}
+  .modal p{font-size:13.5px;margin:8px 0;}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px;}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .navitem.hidden{display:none;}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8.3" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5c1.2-3.4 3.9-5 7-5s5.8 1.6 7 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 12 19 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 7l2.5 2.5M18.5 4.5 21 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="ic-list" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8.5" x2="16" y2="8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="12.5" x2="16" y2="12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="16.5" x2="13" y2="16.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.8 7.4 7 9 4.2-1.6 7-4.8 7-9V6.2L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.2 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5v-15Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="8" y="4.5" width="7" height="5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="13" width="8" height="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="ic-restore" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8.5V12l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="arch" viewBox="0 0 200 300"><path d="M20,296 V130 A80,80 0 0 1 180,130 V296" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</defs></svg>
+
+<div class="rolebar">
+  <div class="brandmini"><span class="dot"></span> HotelCore · Cổng Quản trị hệ thống</div>
+  <button id="logoutBtn" class="logoutbtn" onclick="logout()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><use href="#ic-key"/></svg> Đăng xuất</button>
+</div>
+
+<!-- ============== QUẢN TRỊ ============== -->
+<div class="view" id="view-sys">
+  <div class="shell">
+    <aside class="sidebar" id="sideBar">
+      <div class="brand"><div class="mark">H</div><div><div class="word">HotelCore</div><div class="sub">Quản trị hệ thống</div></div></div>
+      <div class="statuspill"><span class="dot"></span> ĐÃ KẾT NỐI</div>
+      <nav>
+        <div class="navlabel">TÀI KHOẢN</div>
+        <button class="navitem" data-tab="s-accounts"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-user"/></svg> Quản lý tài khoản</button>
+        <button class="navitem" data-tab="s-roles"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-shield"/></svg> Phân quyền người dùng</button>
+        <div class="navlabel" style="margin-top:14px;">HỆ THỐNG</div>
+        <button class="navitem" data-tab="s-logs"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-list"/></svg> Nhật ký hoạt động</button>
+        <button class="navitem" data-tab="s-backup"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-save"/></svg> Sao lưu dữ liệu</button>
+        <button class="navitem" data-tab="s-restore"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-restore"/></svg> Khôi phục dữ liệu</button>
+      </nav>
+    </aside>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+      <div class="topbar">
+        <button class="menubtn" onclick="toggleMenu()" aria-label="Mở menu">&#9776;</button>
+        <div class="eyebrow" style="margin:0;">HotelCore / <span id="crumb">Quản lý tài khoản</span></div>
+        <div class="spacer"></div>
+        <div class="topdate" id="dateTop"></div>
+        <div class="avatar" id="avatar">QT</div>
+        <div class="who"><b id="who">Quản trị</b><span>Quản trị hệ thống</span></div>
+      </div>
+      <div class="content">
+
+        <!-- 1. QUẢN LÝ TÀI KHOẢN -->
+        <section class="tab-s" id="tab-s-accounts">
+          <div class="eyebrow">QUẢN LÝ TÀI KHOẢN</div>
+          <h1 class="pagetitle">Tài khoản người dùng</h1>
+          <p class="pagesub">Khóa hoặc mở khóa tài khoản, đặt lại mật khẩu.</p>
+          <div class="toolbar">
+            <input type="text" id="acQ" placeholder="Tìm tên đăng nhập hoặc họ tên..." oninput="debounce('ac', loadAccounts)" style="min-width:260px;">
+            <select id="acRole" onchange="loadAccounts()"><option value="">Mọi vai trò</option><option value="ADMIN">Quản trị</option><option value="MANAGER">Quản lý</option><option value="RECEPTIONIST">Lễ tân</option><option value="CUSTOMER">Khách hàng</option></select>
+            <select id="acStatus" onchange="loadAccounts()"><option value="">Mọi trạng thái</option><option value="ACTIVE">Đang hoạt động</option><option value="LOCKED">Đã khóa</option><option value="INACTIVE">Ngừng hoạt động</option></select>
+            <span class="muted" id="acCount" style="font-size:12.5px;"></span>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Khách sạn</th><th>Trạng thái</th><th>Tạo lúc</th><th></th></tr></thead>
+            <tbody id="acBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- 2. PHÂN QUYỀN -->
+        <section class="tab-s" id="tab-s-roles" style="display:none;">
+          <div class="eyebrow">PHÂN QUYỀN NGƯỜI DÙNG</div>
+          <h1 class="pagetitle">Vai trò và chức năng</h1>
+          <p class="pagesub">Vai trò của từng tài khoản nhân viên.</p>
+          <div class="rolecards" id="roleCards"></div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px;">Gán vai trò cho nhân viên</h3>
+            <div class="toolbar">
+              <input type="text" id="rlQ" placeholder="Tìm nhân viên..." oninput="debounce('rl', renderStaff)" style="min-width:240px;">
+              <select id="rlRole" onchange="renderStaff()"><option value="">Mọi vai trò</option><option value="ADMIN">Quản trị</option><option value="MANAGER">Quản lý</option><option value="RECEPTIONIST">Lễ tân</option></select>
+            </div>
+            <div class="scrollx"><table>
+              <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Khách sạn</th><th>Vai trò hiện tại</th><th>Đổi thành</th><th></th></tr></thead>
+              <tbody id="rlBody"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <!-- 3. NHẬT KÝ -->
+        <section class="tab-s" id="tab-s-logs" style="display:none;">
+          <div class="eyebrow">NHẬT KÝ HOẠT ĐỘNG</div>
+          <h1 class="pagetitle">Ai đã làm gì, lúc nào</h1>
+          <p class="pagesub">Lịch sử thao tác của người dùng trong hệ thống.</p>
+          <div class="toolbar">
+            <input type="text" id="lgQ" placeholder="Tên đăng nhập, hành động, đối tượng..." oninput="debounce('lg', loadLogs)" style="min-width:240px;">
+            <select id="lgAction" onchange="loadLogs()"><option value="">Mọi hành động</option></select>
+            <input type="date" id="lgFrom" onchange="loadLogs()" title="Từ ngày">
+            <input type="date" id="lgTo" onchange="loadLogs()" title="Đến ngày">
+            <select id="lgLimit" onchange="loadLogs()"><option value="100">100 dòng</option><option value="200" selected>200 dòng</option><option value="500">500 dòng</option></select>
+            <button class="btn" onclick="loadLogs()">Tải lại</button>
+            <span class="muted" id="lgCount" style="font-size:12.5px;"></span>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Đối tượng</th><th>Chi tiết</th><th>Địa chỉ IP</th></tr></thead>
+            <tbody id="lgBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- 4. SAO LƯU -->
+        <section class="tab-s" id="tab-s-backup" style="display:none;">
+          <div class="eyebrow">SAO LƯU DỮ LIỆU</div>
+          <h1 class="pagetitle">Sao lưu cơ sở dữ liệu</h1>
+          <p class="pagesub">Tạo bản sao lưu toàn bộ dữ liệu bằng pg_dump.</p>
+          <div id="bkStatus"></div>
+          <div class="card" style="margin-bottom:18px;">
+            <div class="toolbar" style="margin:0;">
+              <input type="text" id="bkNote" placeholder="Ghi chú (không bắt buộc), ví dụ: trước khi nâng cấp" style="min-width:320px;flex:1;" maxlength="200">
+              <button class="btn btn-gold" id="bkBtn" onclick="doBackup()">Sao lưu ngay</button>
+            </div>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Mã sao lưu</th><th>Thời gian</th><th>Kích thước</th><th>Trạng thái</th><th>Người tạo</th><th>Ghi chú</th><th></th></tr></thead>
+            <tbody id="bkBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- 5. KHÔI PHỤC -->
+        <section class="tab-s" id="tab-s-restore" style="display:none;">
+          <div class="eyebrow">KHÔI PHỤC DỮ LIỆU</div>
+          <h1 class="pagetitle">Khôi phục từ bản sao lưu</h1>
+          <div class="banner warn"><b>Thao tác nguy hiểm.</b> Khôi phục sẽ <b>thay toàn bộ dữ liệu hiện tại</b> bằng dữ liệu của bản sao lưu: mọi đặt phòng, thanh toán và thay đổi sau thời điểm sao lưu sẽ mất. Hệ thống tự sao lưu dữ liệu hiện tại trước khi khôi phục; nếu khôi phục lỗi sẽ tự quay về bản đó.</div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Mã sao lưu</th><th>Thời gian</th><th>Kích thước</th><th>Ghi chú</th><th>Đã khôi phục</th><th></th></tr></thead>
+            <tbody id="rsBody"></tbody>
+          </table></div></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- hộp thoại chung -->
+<div class="overlay" id="dlg"><div class="modal wide" id="dlgBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================================================================
+// HotelCore - cổng Quản trị (5 chức năng hệ thống). Mở qua http://localhost:8080/admin.html
+// Không có màn đăng nhập riêng: đăng nhập ở trang chính (index.html), tài khoản Quản trị được chuyển sang đây cùng phiên.
+// Mọi lệnh gọi đều được máy chủ kiểm tra lại quyền (chỉ ADMIN dùng được /api/admin/system).
+// =====================================================================
+const API_BASE = (new URLSearchParams(location.search)).get("api") || (location.protocol === "file:" ? "http://localhost:8080" : "");
+const SKEY = "hc_admin_session";
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem(SKEY) || "null"); } catch (e) { session = null; }
+
+function $(id) { return document.getElementById(id); }
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 3600); }
+function fail(e) { toast(e && e.message ? e.message : "Có lỗi xảy ra"); }
+function initials(name) { const p = String(name || "?").trim().split(/\s+/); return ((p[0] || "")[0] || "") + ((p[p.length - 1] || "")[0] || ""); }
+function fmtTime(s) { if (!s) return "—"; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : esc(s); }
+function fmtSize(n) { n = Number(n || 0); if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB"; if (n >= 1024) return Math.round(n / 1024) + " KB"; return n + " B"; }
+const timers = {};
+function debounce(k, fn) { clearTimeout(timers[k]); timers[k] = setTimeout(fn, 300); }
+
+const ROLE_VN = { ADMIN: "Quản trị", MANAGER: "Quản lý", RECEPTIONIST: "Lễ tân", CUSTOMER: "Khách hàng" };
+const ROLE_CLS = { ADMIN: "b-bad", MANAGER: "b-warn", RECEPTIONIST: "b-ok", CUSTOMER: "b-ok" };
+const ACC_VN = { ACTIVE: "Đang hoạt động", LOCKED: "Đã khóa", INACTIVE: "Ngừng hoạt động" };
+const ACC_CLS = { ACTIVE: "b-ok", LOCKED: "b-bad", INACTIVE: "b-warn" };
+const ACTION_VN = {
+  LOGIN: "Đăng nhập", LOGIN_FAILED: "Đăng nhập thất bại", LOGOUT: "Đăng xuất",
+  ACCOUNT_LOCK: "Khóa tài khoản", ACCOUNT_UNLOCK: "Mở khóa tài khoản", ACCOUNT_RESET_PASSWORD: "Đặt lại mật khẩu", ROLE_CHANGE: "Đổi vai trò",
+  BACKUP_CREATE: "Sao lưu dữ liệu", BACKUP_FAILED: "Sao lưu thất bại", RESTORE: "Khôi phục dữ liệu", RESTORE_FAILED: "Khôi phục thất bại",
+  HOTEL_CREATE: "Thêm khách sạn", HOTEL_UPDATE: "Sửa khách sạn", ROOM_TYPE_CREATE: "Thêm loại phòng", ROOM_TYPE_UPDATE: "Sửa loại phòng",
+  ROOM_CREATE: "Thêm phòng", ROOM_UPDATE: "Sửa phòng", ROOM_STATUS: "Đổi trạng thái phòng", RATE_PLAN_CREATE: "Thêm bảng giá", RATE_PLAN_UPDATE: "Sửa bảng giá",
+  SERVICE_ADD: "Thêm dịch vụ", SERVICE_REMOVE: "Xóa dịch vụ", PAYMENT_RECORD: "Thu tiền",
+  RESERVATION_CREATE: "Đặt phòng", RESERVATION_CANCEL: "Hủy đặt phòng", RESERVATION_CHANGE_DATES: "Đổi ngày đặt phòng",
+  RESERVATION_CONFIRM: "Xác nhận đặt phòng", RESERVATION_CHECKIN: "Nhận phòng", RESERVATION_CHECKOUT: "Trả phòng"
+};
+const BAD_ACTIONS = ["LOGIN_FAILED", "BACKUP_FAILED", "RESTORE_FAILED", "ACCOUNT_LOCK"];
+const KEY_VN = { reason: "lý do", role: "vai trò", portal: "cổng", username: "tài khoản", from: "từ", to: "thành", generated: "tự sinh mật khẩu", code: "mã", bytes: "byte",
+  preRestoreBackup: "sao lưu trước khi khôi phục", rolledBack: "đã tự quay về", ref: "mã", service: "dịch vụ", quantity: "số lượng", reservation: "phiếu", name: "tên", status: "trạng thái" };
+
+// ---------------- gọi API ----------------
+const inflight = new Map();
+function api(method, path, body) {
+  if (method === "GET") return apiRaw(method, path, body);
+  const key = method + " " + path + " " + JSON.stringify(body === undefined ? null : body);
+  if (inflight.has(key)) return inflight.get(key);
+  const p = apiRaw(method, path, body).finally(() => inflight.delete(key));
+  inflight.set(key, p); return p;
+}
+async function apiRaw(method, path, body, raw) {
+  const headers = { "Accept": "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (session) headers["Authorization"] = "Bearer " + session.token;
+  let res;
+  try { res = await fetch(API_BASE + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw { message: "Không kết nối được máy chủ. Ứng dụng Spring Boot đã chạy chưa?" }; }
+  if (res.status === 401 && session && path.indexOf("/auth/login") < 0) { clearSession(); showScreen("login"); throw { message: "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại" }; }
+  if (raw && res.ok) return res;
+  const text = await res.text(); let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) throw { status: res.status, code: data && data.code, message: (data && data.message) || ("Lỗi " + res.status) };
+  return data;
+}
+function clearSession() { session = null; sessionStorage.removeItem(SKEY); }
+
+// ---------------- phiên đăng nhập ----------------
+function toLogin() { location.replace("index.html"); }
+async function logout() { try { if (session) await api("POST", "/api/auth/logout"); } catch (e) { /* bỏ qua */ } clearSession(); toLogin(); }
+function showScreen(name) {
+  if (name === "login") { toLogin(); return; }
+  $("view-sys").classList.add("active");
+  $("logoutBtn").classList.add("show");
+}
+async function enterApp() {
+  $("who").textContent = session.fullName || "Quản trị"; $("avatar").textContent = initials(session.fullName);
+  showScreen("sys");
+  openTab("s-accounts");
+}
+
+// ---------------- tab ----------------
+const LOADERS = { "s-accounts": () => loadAccounts(), "s-roles": () => loadRoles(), "s-logs": () => { loadLogActions(); return loadLogs(); }, "s-backup": () => loadBackups(true), "s-restore": () => loadBackups(false) };
+function openTab(tab) {
+  document.querySelectorAll(".navitem").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab-s").forEach(s => s.style.display = "none");
+  $("tab-" + tab).style.display = "block";
+  const btn = document.querySelector(`.navitem[data-tab="${tab}"]`); $("crumb").textContent = btn.textContent.trim();
+  if (LOADERS[tab]) Promise.resolve(LOADERS[tab]()).catch(fail);
+}
+document.querySelectorAll(".navitem").forEach(b => b.addEventListener("click", () => { openTab(b.dataset.tab); $("sideBar").classList.remove("open"); }));
+function toggleMenu() { $("sideBar").classList.toggle("open"); }
+
+// ---------------- hộp thoại ----------------
+function openDialog(html, actions) {
+  $("dlgBox").innerHTML = html + `<div class="modalfoot" id="dlgFoot"></div>`;
+  const foot = $("dlgFoot");
+  (actions || []).forEach(a => {
+    const b = document.createElement("button"); b.className = "btn " + (a.cls || ""); b.textContent = a.label; if (a.id) b.id = a.id; if (a.disabled) b.disabled = true;
+    b.addEventListener("click", () => a.onClick && a.onClick(b)); foot.appendChild(b);
+  });
+  $("dlg").classList.add("open");
+}
+function closeDialog() { $("dlg").classList.remove("open"); }
+
+// =====================================================================
+// 1. QUẢN LÝ TÀI KHOẢN
+// =====================================================================
+let accounts = [];
+async function loadAccounts() {
+  const p = new URLSearchParams({ limit: "200" });
+  if ($("acQ").value.trim()) p.set("q", $("acQ").value.trim());
+  if ($("acRole").value) p.set("role", $("acRole").value);
+  if ($("acStatus").value) p.set("status", $("acStatus").value);
+  try { accounts = await api("GET", "/api/admin/system/accounts?" + p); drawAccounts(); } catch (e) { fail(e); }
+}
+function drawAccounts() {
+  $("acCount").textContent = "Hiển thị " + accounts.length + " tài khoản" + (accounts.length >= 200 ? " (tối đa 200, hãy dùng ô tìm kiếm)" : "");
+  $("acBody").innerHTML = accounts.map(a => {
+    const me = session && a.account_id === session.accountId;
+    const locked = a.account_status === "LOCKED";
+    const acts = me ? `<span class="muted">(tài khoản của bạn)</span>` :
+      `<div class="row-actions"><button class="btn btn-sm ${locked ? "btn-gold" : ""}" onclick="toggleLock(${a.account_id})">${locked ? "Mở khóa" : "Khóa"}</button>
+       <button class="btn btn-sm" onclick="askReset(${a.account_id})">Đặt lại mật khẩu</button></div>`;
+    return `<tr><td>${esc(a.username)}</td><td>${esc(a.full_name)}</td><td><span class="badge ${ROLE_CLS[a.role_name] || "b-warn"}">${esc(ROLE_VN[a.role_name] || a.role_name)}</span></td>
+      <td>${esc(a.hotel_name || "—")}</td><td><span class="badge ${ACC_CLS[a.account_status] || "b-warn"}">${esc(ACC_VN[a.account_status] || a.account_status)}</span></td>
+      <td>${fmtTime(a.created_at)}</td><td>${acts}</td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="muted">Không có tài khoản phù hợp.</td></tr>`;
+}
+async function toggleLock(id) {
+  const a = accounts.find(x => x.account_id === id); if (!a) return;
+  const lock = a.account_status !== "LOCKED";
+  if (lock && !confirm(`Khóa tài khoản ${a.username}? Người này sẽ bị đăng xuất ngay.`)) return;
+  try { await api("POST", `/api/admin/system/accounts/${id}/status`, { status: lock ? "LOCKED" : "ACTIVE" }); toast((lock ? "Đã khóa " : "Đã mở khóa ") + a.username); await loadAccounts(); if ($("tab-s-roles").style.display !== "none") await loadRoles(); }
+  catch (e) { fail(e); }
+}
+function askReset(id) {
+  const a = accounts.find(x => x.account_id === id); if (!a) return;
+  openDialog(`<h2>Đặt lại mật khẩu</h2><div class="mroom">${esc(a.username)} · ${esc(a.full_name || "")}</div>
+    <div class="field"><label>Mật khẩu mới (từ 8 ký tự)</label><input id="rpNew" type="text" placeholder="Để trống: hệ thống tự tạo mật khẩu ngẫu nhiên" autocomplete="off"></div>
+    <p class="muted" style="font-size:12.5px;">Người này sẽ bị đăng xuất. Mật khẩu chỉ hiện một lần, hãy báo cho họ rồi yêu cầu đổi sau khi đăng nhập.</p>`,
+    [{ label: "Hủy", cls: "btn-ghost", onClick: closeDialog },
+     { label: "Đặt lại", cls: "btn-gold", onClick: async (b) => {
+        b.disabled = true;
+        try {
+          const r = await api("POST", `/api/admin/system/accounts/${id}/reset-password`, { newPassword: $("rpNew").value });
+          openDialog(`<h2>Đã đặt lại mật khẩu</h2><div class="mroom">${esc(r.username)}</div>
+            <p>${r.generated ? "Mật khẩu ngẫu nhiên (chỉ hiện lần này):" : "Mật khẩu mới đã được lưu:"}</p><code class="pw">${esc(r.newPassword)}</code>`,
+            [{ label: "Sao chép", onClick: () => { try { navigator.clipboard.writeText(r.newPassword); toast("Đã sao chép"); } catch (e) { toast("Hãy chọn và sao chép thủ công"); } } },
+             { label: "Đóng", cls: "btn-gold", onClick: closeDialog }]);
+        } catch (e) { b.disabled = false; fail(e); }
+     } }]);
+}
+
+// =====================================================================
+// 2. PHÂN QUYỀN NGƯỜI DÙNG
+// =====================================================================
+let roleList = [], staff = [];
+async function loadRoles() {
+  const [roles, a1, a2, a3] = await Promise.all([api("GET", "/api/admin/system/roles"),
+    api("GET", "/api/admin/system/accounts?limit=200&role=ADMIN"), api("GET", "/api/admin/system/accounts?limit=200&role=MANAGER"), api("GET", "/api/admin/system/accounts?limit=200&role=RECEPTIONIST")]);
+  roleList = roles; staff = [].concat(a1, a2, a3).filter(a => a.is_staff);
+  $("roleCards").innerHTML = roles.map(r => `<div class="rolecard"><h3>${esc(r.label)} <span class="cnt">${r.accounts} tài khoản</span></h3>
+    <ul>${r.permissions.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`).join("");
+  renderStaff();
+}
+function renderStaff() {
+  const q = $("rlQ").value.trim().toLowerCase(), role = $("rlRole").value;
+  const list = staff.filter(a => (!role || a.role_name === role) && (!q || (a.username + " " + (a.full_name || "")).toLowerCase().includes(q)));
+  $("rlBody").innerHTML = list.map(a => {
+    const me = session && a.account_id === session.accountId;
+    const opts = ["ADMIN", "MANAGER", "RECEPTIONIST"].map(r => `<option value="${r}" ${r === a.role_name ? "selected" : ""}>${ROLE_VN[r]}</option>`).join("");
+    return `<tr><td>${esc(a.username)}</td><td>${esc(a.full_name)}</td><td>${esc(a.hotel_name || "—")}</td>
+      <td><span class="badge ${ROLE_CLS[a.role_name]}">${esc(ROLE_VN[a.role_name])}</span></td>
+      <td>${me ? `<span class="muted">(bạn, không tự đổi)</span>` : `<select class="rowsel" id="rs${a.account_id}" onchange="document.getElementById('rb${a.account_id}').disabled = this.value === '${a.role_name}'">${opts}</select>`}</td>
+      <td>${me ? "" : `<button class="btn btn-sm btn-gold" id="rb${a.account_id}" disabled onclick="saveRole(${a.account_id})">Lưu</button>`}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">Không có nhân viên phù hợp.</td></tr>`;
+}
+async function saveRole(id) {
+  const a = staff.find(x => x.account_id === id), role = $("rs" + id).value;
+  if (!confirm(`Đổi ${a.username} từ ${ROLE_VN[a.role_name]} thành ${ROLE_VN[role]}? Người này sẽ phải đăng nhập lại.`)) return;
+  try { await api("POST", `/api/admin/system/accounts/${id}/role`, { role }); toast(`Đã đổi ${a.username} thành ${ROLE_VN[role]}`); await loadRoles(); }
+  catch (e) { fail(e); await loadRoles().catch(() => {}); }
+}
+
+// =====================================================================
+// 3. NHẬT KÝ HOẠT ĐỘNG
+// =====================================================================
+async function loadLogActions() {
+  try {
+    const list = await api("GET", "/api/admin/system/logs/actions"), cur = $("lgAction").value;
+    $("lgAction").innerHTML = `<option value="">Mọi hành động</option>` + list.map(a => `<option value="${esc(a)}">${esc(ACTION_VN[a] || a)}</option>`).join("");
+    $("lgAction").value = cur;
+  } catch (e) { /* không chặn */ }
+}
+function detailText(s) {
+  if (!s) return "";
+  try { const o = JSON.parse(s); return Object.keys(o).map(k => `${KEY_VN[k] || k}: ${typeof o[k] === "boolean" ? (o[k] ? "có" : "không") : o[k]}`).join(" · "); } catch (e) { return String(s); }
+}
+async function loadLogs() {
+  const p = new URLSearchParams({ limit: $("lgLimit").value });
+  if ($("lgQ").value.trim()) p.set("q", $("lgQ").value.trim());
+  if ($("lgAction").value) p.set("action", $("lgAction").value);
+  if ($("lgFrom").value) p.set("from", $("lgFrom").value);
+  if ($("lgTo").value) p.set("to", $("lgTo").value);
+  try {
+    const rows = await api("GET", "/api/admin/system/logs?" + p);
+    $("lgCount").textContent = rows.length + " dòng mới nhất";
+    $("lgBody").innerHTML = rows.map(r => `<tr><td style="white-space:nowrap">${fmtTime(r.created_at)}</td>
+      <td>${esc(r.username || "—")}<div class="muted" style="font-size:11px">${esc(ROLE_VN[r.role_name] || r.role_name || "")}</div></td>
+      <td><span class="badge ${BAD_ACTIONS.includes(r.action) ? "b-bad" : "b-ok"}">${esc(ACTION_VN[r.action] || r.action)}</span></td>
+      <td>${esc(r.entity_type || "")}${r.entity_id != null ? " #" + esc(r.entity_id) : ""}</td><td class="detail">${esc(detailText(r.detail))}</td><td>${esc(r.ip || "")}</td></tr>`).join("")
+      || `<tr><td colspan="6" class="muted">Chưa có nhật ký phù hợp.</td></tr>`;
+  } catch (e) { fail(e); }
+}
+
+// =====================================================================
+// 4 + 5. SAO LƯU và KHÔI PHỤC
+// =====================================================================
+let backups = [], bkInfo = null, bkBusy = false;
+async function loadBackups(withStatus) {
+  const [list, st] = await Promise.all([api("GET", "/api/admin/system/backups"), api("GET", "/api/admin/system/backups/status")]);
+  backups = list; bkInfo = st;
+  const ok = st.pgDumpAvailable;
+  $("bkStatus").innerHTML = ok
+    ? `<div class="banner ok"><b>pg_dump sẵn sàng:</b> ${esc(st.pgDumpVersion)}<br>Cơ sở dữ liệu: <b>${esc(st.database)}</b> · Thư mục lưu tệp trên máy chủ: <code>${esc(st.backupDir)}</code></div>`
+    : `<div class="banner bad"><b>Chưa tìm thấy pg_dump.</b> Cài PostgreSQL client tools hoặc đặt biến môi trường <code>PG_BIN</code> trỏ tới thư mục <code>bin</code> của PostgreSQL (ví dụ <code>C:\\Program Files\\PostgreSQL\\19\\bin</code>) rồi chạy lại ứng dụng.<br><span class="muted">${esc(st.pgDumpMessage || "")}</span></div>`;
+  $("bkBtn").disabled = !ok || bkBusy;
+  drawBackups();
+}
+function drawBackups() {
+  $("bkBody").innerHTML = backups.map(b => {
+    const st = b.backup_status === "SUCCESS" ? `<span class="badge b-ok">Thành công</span>` : b.backup_status === "FAILED" ? `<span class="badge b-bad">Thất bại</span>` : `<span class="badge b-warn">Đang chạy</span>`;
+    const dl = b.backup_status === "SUCCESS" && b.file_exists ? `<button class="btn btn-sm" onclick="downloadBackup(${b.backup_id}, '${esc(b.file_name)}')">Tải về</button>` : (b.backup_status === "SUCCESS" ? `<span class="muted">Tệp không còn</span>` : "");
+    return `<tr><td>${esc(b.backup_code)}</td><td>${fmtTime(b.started_at)}</td><td>${b.file_size != null ? fmtSize(b.file_size) : "—"}</td><td>${st}</td><td>${esc(b.created_by || "—")}</td><td class="detail">${esc(b.note || "")}</td><td>${dl}</td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="muted">Chưa có bản sao lưu nào. Bấm "Sao lưu ngay" để tạo bản đầu tiên.</td></tr>`;
+  const usable = backups.filter(b => b.backup_status === "SUCCESS");
+  $("rsBody").innerHTML = usable.map(b => `<tr><td>${esc(b.backup_code)}</td><td>${fmtTime(b.started_at)}</td><td>${fmtSize(b.file_size)}</td><td class="detail">${esc(b.note || "")}</td>
+    <td>${b.restored_at ? fmtTime(b.restored_at) : "—"}</td>
+    <td>${b.file_exists ? `<button class="btn btn-sm btn-danger" onclick="askRestore(${b.backup_id})">Khôi phục</button>` : `<span class="muted">Tệp không còn</span>`}</td></tr>`).join("")
+    || `<tr><td colspan="6" class="muted">Chưa có bản sao lưu nào để khôi phục.</td></tr>`;
+}
+async function doBackup() {
+  if (bkBusy) return; bkBusy = true; const btn = $("bkBtn"); btn.disabled = true; const old = btn.textContent; btn.innerHTML = `<span class="spin"></span>Đang sao lưu…`;
+  try {
+    const r = await api("POST", "/api/admin/system/backups", { note: $("bkNote").value });
+    $("bkNote").value = ""; toast(`Đã sao lưu ${r.code} (${fmtSize(r.size)})`);
+  } catch (e) { fail(e); }
+  finally { bkBusy = false; btn.textContent = old; await loadBackups(true).catch(fail); }
+}
+async function downloadBackup(id, name) {
+  try {
+    const res = await apiRaw("GET", `/api/admin/system/backups/${id}/download`, undefined, true);
+    const blob = await res.blob(), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { fail(e); }
+}
+function askRestore(id) {
+  const b = backups.find(x => x.backup_id === id); if (!b) return;
+  const word = (bkInfo && bkInfo.restoreConfirmText) || "KHOI PHUC";
+  openDialog(`<h2 style="color:#8b2a1a;">Khôi phục dữ liệu</h2><div class="mroom">${esc(b.backup_code)} · ${fmtTime(b.started_at)} · ${fmtSize(b.file_size)}</div>
+    <div class="banner bad" style="margin-bottom:10px;">Toàn bộ dữ liệu hiện tại sẽ bị thay bằng dữ liệu của bản sao lưu này. Mọi thay đổi sau thời điểm ${fmtTime(b.started_at)} sẽ mất. Trong lúc khôi phục (có thể vài phút) hệ thống tạm thời không dùng được; đừng đóng trang.</div>
+    <div class="field"><label>Gõ <b>${esc(word)}</b> để xác nhận</label><input id="rsWord" autocomplete="off" oninput="document.getElementById('rsGo').disabled = this.value.trim().toUpperCase() !== '${esc(word)}'"></div>`,
+    [{ label: "Hủy", cls: "btn-ghost", onClick: closeDialog },
+     { id: "rsGo", label: "Khôi phục ngay", cls: "btn-danger", disabled: true, onClick: async (btn) => {
+        const confirmText = $("rsWord").value; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>Đang khôi phục…`;
+        try {
+          const r = await api("POST", `/api/admin/system/backups/${id}/restore`, { confirm: confirmText });
+          openDialog(`<h2>Khôi phục hoàn tất</h2><p>Đã khôi phục từ <b>${esc(r.restored)}</b>.</p><p>Dữ liệu trước đó được giữ ở bản <b>${esc(r.preRestoreBackup)}</b>, có thể khôi phục lại bất cứ lúc nào.</p>
+            <p class="muted" style="font-size:12.5px;">Nếu bản sao lưu cũ không còn tài khoản của bạn, hãy đăng nhập lại.</p>`, [{ label: "Đóng", cls: "btn-gold", onClick: closeDialog }]);
+        } catch (e) { closeDialog(); fail(e); }
+        finally { await loadBackups(false).catch(() => {}); }
+     } }]);
+  setTimeout(() => { const i = $("rsWord"); if (i) i.focus(); }, 50);
+}
+
+(function paintDate() { $("dateTop").textContent = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }); })();
+(async function init() {
+  if (session && session.role === "ADMIN") { try { await enterApp(); return; } catch (e) { clearSession(); } }
+  toLogin();
+})();
+</script>
+</body>
+</html>

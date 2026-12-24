@@ -37,6 +37,11 @@ public class SessionStore {
         return s;
     }
 
+    /** Xóa mọi phiên của một tài khoản (khi khóa tài khoản, đặt lại mật khẩu hoặc đổi quyền). */
+    public void removeByAccount(Long accountId) {
+        sessions.values().removeIf(s -> s.accountId() != null && s.accountId().equals(accountId));
+    }
+
     public void remove(String token) {
         if (token != null) {
             sessions.remove(token);
