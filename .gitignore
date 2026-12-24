@@ -1,3 +1,28 @@
+# Bản sao lưu / dump CSDL (không đưa lên git)
+*.dump
+*.backup
+*.bak
+*.sql.gz
+backup/
+backups/
+
+# Thông tin nhạy cảm
+.env
+*.pem
+*.key
+pgpass.conf
+.pgpass
+
+# File tạm / hệ điều hành / IDE
+*.log
+*.tmp
+~$*
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.idea/
+=======
 
 # Java compiled files
 *.class
