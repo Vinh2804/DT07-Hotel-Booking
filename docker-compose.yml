@@ -1,0 +1,31 @@
+# Chay ca he thong: docker compose up --build   -> mo http://localhost:8080
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-hotelcore}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Hay tao tep .env tu .env.example}
+    ports:
+      - "${DB_PORT:-5433}:5432"      # 5433 de khong dung PostgreSQL cai san tren may
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-hotelcore}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo@123}
+      SEED_PROFILE: ${SEED_PROFILE:-demo}   # demo = dữ liệu nhỏ; team = dữ liệu của nhóm (10.000 phiếu)
+    ports:
+      - "8080:8080"

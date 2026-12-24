@@ -1,0 +1,6 @@
+hotel_id,hotel_name,address,phone,email,description,hotel_status,created_at
+1,Khách sạn Grand Hà Nội,Số 2 Hẻm 63 Phan Đình Phùng phường Hoàng Mai tỉnh Khánh Hòa,0243770487,contact1@hoteldt07.vn,Khách sạn tiêu chuẩn cao cấp,ACTIVE,2026-01-01 08:00:00
+2,Khách sạn Sài Gòn Pearl,11/952 Khóm 72 Đường 98 Xã Long Bình Thành phố Hà Nội,0243216739,contact2@hoteldt07.vn,Khách sạn tiêu chuẩn cao cấp,ACTIVE,2026-01-01 08:00:00
+3,Khách sạn Đà Nẵng Ocean,Số 6/56/392 Lê Thánh Tôn Xã An Bình thành phố Huế 95241,0243126225,contact3@hoteldt07.vn,Khách sạn tiêu chuẩn cao cấp,ACTIVE,2026-01-01 08:00:00
+4,Khách sạn Nha Trang Bay,Số 9 Ngõ 30 Đường Cách Mạng Tháng Tám xã Hòa Bình Thành phố Cần Thơ 07892,0243877572,contact4@hoteldt07.vn,Khách sạn tiêu chuẩn cao cấp,ACTIVE,2026-01-01 08:00:00
+5,Khách sạn Phú Quốc Resort,Số 2/64 Ngõ 52 Lê Đức Thọ xã Bình Thuận Tỉnh Lào Cai 33812,0243388389,contact5@hoteldt07.vn,Khách sạn tiêu chuẩn cao cấp,ACTIVE,2026-01-01 08:00:00

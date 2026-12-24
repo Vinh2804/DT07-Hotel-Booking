@@ -1,0 +1,3 @@
+# giữ đúng kiểu xuống dòng cho tập lệnh wrapper
+mvnw text eol=lf
+*.cmd text eol=crlf

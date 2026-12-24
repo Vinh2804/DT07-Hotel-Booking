@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HotelCore — Quản lý khách sạn &amp; đặt phòng</title>
+<meta name="claude:search" content="HotelCore is a demo hotel management and booking system (university project DT07). It has two interfaces: a guest-facing site for searching rooms by date and booking, and a staff admin dashboard for branches, rooms, customers, reservations, check-in/out and payment status. Looks like a boutique hotel site paired with an internal hotel back-office tool. All data shown is sample/demo data, not connected to a real server yet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brown-950:#241407; --brown-900:#3a2410; --brown-800:#58391c;
+    --gold-500:#c9a227; --gold-400:#e4c988; --gold-100:#faf1dc;
+    --amber-500:#bd6a2e; --amber-100:#f5e0c6;
+    --paper:#f8f4ec; --card:#ffffff; --ink-900:#2a2016; --ink-600:#7a6b58; --line:#e8e0d1;
+    --ok:#8f6a16; --ok-bg:#faf1dc; --warn:#9c5420; --warn-bg:#f5e0c6; --bad:#52341a; --bad-bg:#e8d8c4;
+    color-scheme: light;
+    box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#1c140d; --card:#271d14; --ink-900:#f1e9da; --ink-600:#b3a28a; --line:#3d3123;
+      --ok:#eccf85; --ok-bg:#3a2d12; --warn:#e8a872; --warn-bg:#3d2712; --bad:#d7c3ab; --bad-bg:#3a2a1c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#1c140d; --card:#271d14; --ink-900:#f1e9da; --ink-600:#b3a28a; --line:#3d3123;
+    --ok:#eccf85; --ok-bg:#3a2d12; --warn:#e8a872; --warn-bg:#3d2712; --bad:#d7c3ab; --bad-bg:#3a2a1c;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%;}
+  body{height:100%; margin:0; background:var(--paper); color:var(--ink-900); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:14.5px; line-height:1.5;}
+  h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif; font-weight:600; margin:0;}
+  img{max-width:100%;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  table{border-collapse:collapse; width:100%;}
+  .scrollx{overflow-x:auto;}
+
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brown-950);z-index:60;}
+
+  /* ---- role switch bar ---- */
+  .rolebar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--brown-950);
+    padding:calc(10px + env(safe-area-inset-top,0px)) 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .rolebar .brandmini{color:#f3ead7;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;}
+  .rolebar .brandmini .dot{width:7px;height:7px;border-radius:50%;background:var(--gold-400);}
+  .logoutbtn{display:none;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--gold-400);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;transition:background .15s;}
+  .logoutbtn:hover{background:rgba(255,255,255,.12);}
+  .logoutbtn.show{display:inline-flex;}
+
+  /* ---- login screen ---- */
+  .loginscreen{min-height:100vh;display:flex;}
+  .loginscreen .leftpanel{flex:1 1 44%;background:var(--brown-950);color:#f2ead9;position:relative;overflow:hidden;display:none;}
+  .loginscreen .leftpanel .archpattern{position:absolute;inset:0;color:var(--gold-400);}
+  .loginscreen .leftpanel .lpcontent{position:relative;z-index:1;height:100%;padding:64px 46px 46px;display:flex;flex-direction:column;justify-content:space-between;}
+  .loginscreen .leftpanel .lpword{font-family:'Fraunces',serif;font-size:30px;font-weight:700;}
+  .loginscreen .leftpanel .lpquote{font-family:'Fraunces',serif;font-style:italic;font-size:19px;line-height:1.55;color:#e9dcc0;max-width:320px;}
+  .loginscreen .leftpanel .lpby{font-size:11.5px;color:#b89f87;margin-top:14px;letter-spacing:.03em;}
+  .loginscreen .rightpanel{flex:1 1 56%;display:flex;align-items:center;justify-content:center;padding:70px 26px 30px;background:var(--paper);}
+  .loginformbox{width:100%;max-width:320px;}
+  .loginformbox .mobilebrand{display:flex;align-items:center;gap:10px;margin-bottom:26px;}
+  .loginformbox h2{font-size:21px;margin-bottom:4px;}
+  .loginformbox .sublede{font-size:13px;color:var(--ink-600);margin-bottom:20px;}
+  .roletabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:22px;gap:2px;}
+  .roletab{flex:1;border:none;background:transparent;padding:9px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink-600);transition:background .15s,color .15s;}
+  .roletab.active{background:var(--brown-950);color:#fff;}
+  .loginhint{font-size:11.5px;color:var(--ink-600);margin-top:16px;line-height:1.5;}
+  @media(min-width:760px){ .loginscreen .leftpanel{display:block;} .loginformbox .mobilebrand{display:none;} }
+
+  .view{display:none; padding-top:52px; min-height:100%;}
+  .view.active{display:flex;}
+  .shell{display:flex;width:100%;min-height:calc(100vh - 52px);}
+
+  /* ---- sidebar (shared pattern) ---- */
+  .sidebar{width:252px;flex-shrink:0;background:var(--brown-950);color:#e4d6c4;padding:20px 16px;display:flex;flex-direction:column;gap:22px;box-shadow:6px 0 24px -18px rgba(0,0,0,.4);position:relative;z-index:5;}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff;}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(155deg,var(--gold-400),var(--gold-500));display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:16px;color:var(--brown-950);box-shadow:0 2px 6px rgba(0,0,0,.25);}
+  .brand .word{font-family:'Fraunces',serif;font-size:18px;font-weight:700;line-height:1.1;}
+  .brand .sub{font-size:11px;color:#b89f87;font-weight:500;}
+  .statuspill{display:inline-flex;align-items:center;gap:6px;background:var(--brown-900);border:1px solid #5c3f1e;border-radius:999px;padding:6px 10px;font-size:11.5px;color:var(--gold-400);width:fit-content;}
+  .statuspill .dot{width:6px;height:6px;border-radius:50%;background:var(--gold-400);}
+  .navlabel{font-size:11px;letter-spacing:.04em;color:#a98f74;font-weight:600;margin-bottom:6px;}
+  .navitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:500;color:#cdbaa4;border:none;background:transparent;width:100%;text-align:left;transition:background .15s,color .15s;}
+  .navitem:hover{background:var(--brown-900);}
+  .navitem.active{background:var(--brown-900);color:#fff;box-shadow:inset 3px 0 0 var(--gold-400);}
+  .navitem .ic{flex-shrink:0;}
+  .sidenote{margin-top:auto;background:var(--brown-900);border:1px solid #5c3f1e;border-radius:12px;padding:12px;font-size:12px;color:#b7a08a;}
+  .sidenote b{color:#f1e6d2;display:block;margin-bottom:3px;font-size:12.5px;}
+
+  /* ---- topbar ---- */
+  .topbar{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--card);}
+  .search{flex:1;max-width:380px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;color:var(--ink-600);}
+  .search input{border:none;background:transparent;outline:none;width:100%;font-size:13.5px;color:var(--ink-900);font-family:inherit;}
+  .topbar .spacer{flex:1;}
+  .topdate{font-size:13px;color:var(--ink-600);white-space:nowrap;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold-100);color:var(--brown-950);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .who b{display:block;font-size:13px;}
+  .who span{font-size:11.5px;color:var(--ink-600);}
+
+  .content{flex:1;padding:26px 28px 60px;overflow-y:auto;}
+  .eyebrow{font-size:11.5px;letter-spacing:.04em;color:var(--ink-600);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px;}
+  .eyebrow::before{content:"";display:inline-block;width:14px;height:2px;background:currentColor;flex-shrink:0;}
+  .pagetitle{font-size:26px;margin-bottom:4px;}
+  .pagesub{color:var(--ink-600);font-size:13.5px;margin-bottom:22px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 2px rgba(36,20,7,.05),0 10px 24px -16px rgba(36,20,7,.2);}
+  .card + .card{margin-top:18px;}
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .toolbar select, .toolbar input[type=text]{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-900);font-size:13.5px;font-family:inherit;}
+  .toolbar input[type=text]{min-width:220px;}
+
+  .statrow{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(36,20,7,.05),0 10px 24px -16px rgba(36,20,7,.2);margin-bottom:18px;overflow:hidden;}
+  .statrow .stat{flex:1;padding:18px 20px;position:relative;}
+  .statrow .stat+.stat::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--line);}
+  .statrow .stat .n{font-family:'Fraunces',serif;font-size:32px;color:var(--brown-950);}
+  .statrow .stat .l{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-600);margin-top:4px;}
+
+  th{text-align:left;font-size:11.5px;color:var(--ink-600);font-weight:600;padding:0 12px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:13px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tbody tr{transition:background .12s;} tbody tr:hover td{background:var(--paper);}
+  .muted{color:var(--ink-600);}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;font-size:12px;font-weight:600;}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+  .b-ok{background:var(--ok-bg);color:var(--ok);} .b-warn{background:var(--warn-bg);color:var(--warn);}
+  .b-bad{background:var(--bad-bg);color:var(--bad);}
+
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink-900);padding:8px 13px;border-radius:9px;font-size:12.5px;font-weight:600;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;}
+  .btn:hover{background:var(--paper);transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn-gold{background:var(--gold-500);border-color:var(--gold-500);color:var(--brown-950);box-shadow:0 1px 2px rgba(36,20,7,.12);}
+  .btn-gold:hover{box-shadow:0 6px 16px -4px rgba(201,162,39,.55);}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--ink-600);}
+  .btn-sm{padding:6px 10px;font-size:12px;}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  button:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--gold-500);outline-offset:2px;}
+
+  /* ---- customer home ---- */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--brown-950),var(--brown-800));color:#f2ead9;border-radius:18px;padding:34px;margin-bottom:22px;}
+  .heropattern{position:absolute;inset:0;color:var(--gold-400);z-index:0;pointer-events:none;}
+  .herocontent{position:relative;z-index:1;}
+  .hero h1{font-size:30px;color:#fff;max-width:480px;letter-spacing:-.01em;}
+  .hero p{color:#d9c7a9;margin-top:8px;max-width:460px;font-size:14px;}
+  .quickfind{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px;margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:end;}
+  .quickfind label{display:block;font-size:11.5px;color:#c7b38d;margin-bottom:5px;}
+  .quickfind input,.quickfind select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-family:inherit;}
+
+  .roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;}
+  .roomcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(36,20,7,.05);transition:transform .15s ease,box-shadow .15s ease;}
+  .roomcard:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(36,20,7,.4);}
+  .roomcard .pic{height:92px;display:flex;align-items:center;justify-content:center;}
+  .roomcard .pic.don{background:#f1e6da;color:#8a6b47;} .roomcard .pic.doi{background:var(--gold-100);color:var(--ok);} .roomcard .pic.gd{background:var(--amber-100);color:var(--warn);} .roomcard .pic.suite{background:#e9d6c4;color:var(--bad);}
+  .roomcard .body{padding:14px;}
+  .roomcard h3{font-size:16px;}
+  .roomcard .meta{font-size:12.5px;color:var(--ink-600);margin:4px 0 10px;}
+  .roomcard .price{font-weight:700;font-size:15px;}
+  .roomcard .price span{font-weight:500;font-size:12px;color:var(--ink-600);}
+  .roomcard .footrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+
+  /* ---- modal ---- */
+  .overlay{position:fixed;inset:0;background:rgba(20,12,5,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:70;padding:20px;}
+  .overlay.open{display:flex;}
+  .modal{background:var(--card);border-radius:16px;padding:24px;max-width:420px;width:100%;box-shadow:0 24px 60px -20px rgba(20,12,5,.45);}
+  .modal h2{font-size:19px;margin-bottom:3px;}
+  .modal .mroom{font-size:13px;color:var(--ink-600);margin-bottom:16px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;}
+  .field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-900);font-size:13.5px;font-family:inherit;}
+  .fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--brown-950);color:#f3ead7;padding:12px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;border:1px solid var(--gold-500);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:880px){
+    .sidebar{position:fixed;left:-260px;top:52px;bottom:0;z-index:40;transition:left .2s;box-shadow:0 0 0 2000px rgba(0,0,0,0);}
+    .sidebar.open{left:0;}
+    .statrow{flex-wrap:wrap;} .statrow .stat{flex:1 1 50%;border-bottom:1px solid var(--line);} .statrow .stat+.stat::before{display:none;}
+    .quickfind{grid-template-columns:1fr 1fr;}
+    .content{padding:18px;}
+    .topbar{padding:12px 16px;}
+    .search{max-width:none;}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5M6 10v9h4.5v-5.5h3V19H18v-9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/><line x1="15.2" y1="15.2" x2="20" y2="20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="ic-list" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8.5" x2="16" y2="8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="12.5" x2="16" y2="12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="16.5" x2="13" y2="16.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="ic-bed" viewBox="0 0 24 24"><path d="M4 18v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M7 12V8.5A1.5 1.5 0 0 1 8.5 7h3A1.5 1.5 0 0 1 13 8.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><line x1="4" y1="18" x2="4" y2="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="20" y1="18" x2="20" y2="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8.3" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5c1.2-3.4 3.9-5 7-5s5.8 1.6 7 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="4" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="3.5" x2="8" y2="7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="16" y1="3.5" x2="16" y2="7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="ic-suitcase" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="3.5" y1="13" x2="20.5" y2="13" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 12 19 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 7l2.5 2.5M18.5 4.5 21 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="arch" viewBox="0 0 200 300"><path d="M20,296 V130 A80,80 0 0 1 180,130 V296" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</defs></svg>
+
+<div class="rolebar">
+  <div class="brandmini"><span class="dot"></span> HotelCore · Đồ án DT07 — kết nối PostgreSQL qua Spring Boot</div>
+  <button id="logoutBtn" class="logoutbtn" onclick="logout()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><use href="#ic-key"/></svg> Đăng xuất</button>
+</div>
+
+<div class="loginscreen" id="screen-login">
+  <div class="leftpanel">
+    <svg class="archpattern" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <use href="#arch" x="-60" y="60" width="360" height="360" opacity=".14"/>
+      <use href="#arch" x="10" y="110" width="270" height="270" opacity=".2"/>
+      <use href="#arch" x="70" y="160" width="190" height="190" opacity=".3"/>
+      <use href="#arch" x="120" y="200" width="120" height="120" opacity=".45"/>
+    </svg>
+    <div class="lpcontent">
+      <div class="lpword">HotelCore</div>
+      <div>
+        <p class="lpquote">“Một hệ thống gọn gàng phía sau, để mỗi lượt lưu trú phía trước luôn suôn sẻ.”</p>
+        <div class="lpby">Đồ án DT07 — Nhóm 5</div>
+      </div>
+    </div>
+  </div>
+  <div class="rightpanel">
+    <div class="loginformbox">
+      <div class="mobilebrand">
+        <div class="mark" style="width:38px;height:38px;font-size:17px;">H</div>
+        <div class="word" style="font-size:18px;">HotelCore</div>
+      </div>
+      <h2 class="serif">Đăng nhập</h2>
+      <p class="sublede">Chọn vai trò rồi đăng nhập để vào hệ thống.</p>
+      <div class="roletabs">
+        <button type="button" class="roletab active" id="tab-login-khach" onclick="setLoginTab('khach')">Khách hàng</button>
+        <button type="button" class="roletab" id="tab-login-admin" onclick="setLoginTab('admin')">Nhân viên / Quản trị</button>
+      </div>
+      <form onsubmit="return doLogin(event)">
+        <div class="field"><label>Email hoặc số điện thoại</label><input id="loginUser" value="khach1@gmail.com"></div>
+        <div class="field"><label>Mật khẩu</label><input type="password" id="loginPass" value="Demo@123"></div>
+        <button class="btn btn-gold" type="submit" style="width:100%;justify-content:center;display:flex;">Đăng nhập</button>
+      </form>
+      <p class="loginhint" id="loginError" style="color:#b3261e;display:none;"></p>
+      <p class="loginhint">Mật khẩu mọi tài khoản: <b>Demo@123</b>. Dữ liệu demo nhỏ — khách: <b>lan.nguyen@demo.vn</b>, quản lý: <b>quanly@hotelcore.vn</b>, lễ tân: <b>letan.hn@hotelcore.vn</b>. Dữ liệu của nhóm — khách: <b>khach1@gmail.com</b> (khach1 đến khach2000), quản trị: <b>nv1@hoteldt07.vn</b>, quản lý: <b>nv2@hoteldt07.vn</b>, lễ tân: <b>nv5@hoteldt07.vn</b>. Dữ liệu lấy từ PostgreSQL.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============== KHÁCH HÀNG ============== -->
+<div class="view" id="view-khach">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="mark">H</div><div><div class="word">HotelCore</div><div class="sub">Đặt phòng trực tuyến</div></div></div>
+      <nav>
+        <div class="navlabel">THỰC ĐƠN</div>
+        <button class="navitem" data-tab="k-home"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-home"/></svg> Trang chủ</button>
+        <button class="navitem" data-tab="k-search"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-search"/></svg> Tìm &amp; đặt phòng</button>
+        <button class="navitem" data-tab="k-mine"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-list"/></svg> Đặt phòng của tôi</button>
+      </nav>
+      <div class="sidenote"><b id="kName">Khách hàng</b>Thành viên HotelCore</div>
+    </aside>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+      <div class="topbar">
+        <div class="search"><input placeholder="Tìm theo tên phòng, chi nhánh..." id="homeQuickSearch" oninput="renderRoomCards()"></div>
+        <div class="spacer"></div>
+        <div class="topdate" id="dateK"></div>
+        <div class="avatar" id="kAvatar">KH</div>
+        <div class="who"><b id="kWho">Khách hàng</b><span>Khách hàng</span></div>
+      </div>
+      <div class="content">
+
+        <section class="tab-k" id="tab-k-home">
+          <div class="hero">
+            <svg class="heropattern" viewBox="0 0 500 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+              <use href="#arch" x="300" y="-70" width="300" height="300" opacity=".12"/>
+              <use href="#arch" x="360" y="-30" width="220" height="220" opacity=".18"/>
+              <use href="#arch" x="410" y="10" width="150" height="150" opacity=".28"/>
+            </svg>
+            <div class="herocontent">
+            <div class="eyebrow" style="color:var(--gold-400);">KHÁCH SẠN HOTELCORE</div>
+            <h1>Nhận phòng dễ dàng, nghỉ ngơi trọn vẹn.</h1>
+            <p>Tìm phòng trống theo ngày nhận và trả phòng tại 3 chi nhánh của chúng tôi, giữ chỗ chỉ trong một phút.</p>
+            <div class="quickfind">
+              <div><label>Chi nhánh</label><select id="qBranch"><option value="">Tất cả</option></select></div>
+              <div><label>Ngày nhận phòng</label><input type="date" id="qCheckin"></div>
+              <div><label>Ngày trả phòng</label><input type="date" id="qCheckout"></div>
+              <div><label>Số khách</label><select id="qGuests"><option>1 khách</option><option selected>2 khách</option><option>3-4 khách</option></select></div>
+              <button class="btn btn-gold" onclick="goSearch()">Tìm phòng trống</button>
+            </div>
+            </div>
+          </div>
+          <h2 class="serif" style="font-size:19px;margin-bottom:12px;">Hạng phòng nổi bật</h2>
+          <div class="roomgrid" id="typeGrid"></div>
+        </section>
+
+        <section class="tab-k" id="tab-k-search" style="display:none;">
+          <div class="eyebrow">TÌM PHÒNG</div>
+          <h1 class="pagetitle">Phòng còn trống</h1>
+          <p class="pagesub">Lọc theo chi nhánh và hạng phòng, chọn phòng để giữ chỗ.</p>
+          <div class="toolbar">
+            <select id="fBranch" onchange="filterRooms()"><option value="">Tất cả chi nhánh</option></select>
+            <select id="fType" onchange="filterRooms()"><option value="">Tất cả hạng phòng</option></select>
+            <input type="date" id="fCheckin" title="Ngày nhận phòng"><input type="date" id="fCheckout" title="Ngày trả phòng">
+            <select id="fGuests" onchange="filterRooms()"><option value="1">1 khách</option><option value="2" selected>2 khách</option><option value="4">3-4 khách</option></select>
+            <button class="btn btn-gold" onclick="filterRooms()">Tìm phòng trống</button>
+          </div>
+          <div class="roomgrid" id="roomGrid"></div>
+        </section>
+
+        <section class="tab-k" id="tab-k-mine" style="display:none;">
+          <div class="eyebrow">LỊCH SỬ</div>
+          <h1 class="pagetitle">Đặt phòng của tôi</h1>
+          <p class="pagesub">Theo dõi trạng thái các lượt đặt phòng của bạn.</p>
+          <div class="toolbar">
+            <select id="fmStatus" onchange="renderMyBookings()"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="CHECKED_IN">Đã nhận phòng</option><option value="COMPLETED">Đã trả phòng</option><option value="CANCELLED">Đã huỷ</option><option value="NO_SHOW">Không đến</option></select>
+            <span class="muted" id="liveK" style="font-size:12.5px;"></span>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Mã đặt</th><th>Phòng</th><th>Nhận phòng</th><th>Trả phòng</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody id="myBookingsBody"></tbody>
+          </table></div></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== ADMIN ============== -->
+<div class="view" id="view-admin">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="mark">H</div><div><div class="word">HotelCore</div><div class="sub">Operations</div></div></div>
+      <div class="statuspill"><span class="dot"></span> ĐÃ KẾT NỐI</div>
+      <nav>
+        <div class="navlabel">KHÔNG GIAN LÀM VIỆC</div>
+        <button class="navitem" data-tab="a-overview"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-grid"/></svg> Tổng quan</button>
+        <button class="navitem" data-tab="a-rooms"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-bed"/></svg> Phòng &amp; chi nhánh</button>
+        <button class="navitem" data-tab="a-customers"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-user"/></svg> Khách hàng</button>
+        <button class="navitem" data-tab="a-bookings"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><use href="#ic-calendar"/></svg> Đặt phòng</button>
+      </nav>
+      <div class="sidenote"><b>Kết nối Backend</b>Dữ liệu thật từ Spring Boot + PostgreSQL.</div>
+    </aside>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+      <div class="topbar">
+        <div class="eyebrow" style="margin:0;">HotelCore / <span id="crumbA">Tổng quan</span></div>
+        <div class="search" style="margin-left:10px;"><input placeholder="Tìm khách hàng, phòng, mã đặt..." id="adminQuickSearch" oninput="onAdminQuickSearch()"></div>
+        <div class="spacer"></div>
+        <div class="topdate" id="dateA"></div>
+        <div class="avatar" id="aAvatar">QT</div>
+        <div class="who"><b id="aWho">Quản trị</b><span id="aRole">Quản lý khách sạn</span></div>
+      </div>
+      <div class="content">
+
+        <section class="tab-a" id="tab-a-overview">
+          <div class="eyebrow">TỔNG QUAN</div>
+          <h1 class="pagetitle">Tình hình hôm nay</h1>
+          <p class="pagesub">Số liệu tổng hợp trên cả 3 chi nhánh.</p>
+          <div class="statrow" id="kpiGrid"></div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px;">Chi nhánh</h3>
+            <div class="scrollx"><table><thead><tr><th>Chi nhánh</th><th>Tổng số phòng</th><th>Phòng trống</th><th>Số phiếu đặt</th></tr></thead><tbody id="branchBody"></tbody></table></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px;">Đặt phòng gần đây</h3>
+            <div class="scrollx"><table><thead><tr><th>Mã đặt</th><th>Khách hàng</th><th>Phòng</th><th>Nhận phòng</th><th>Trạng thái</th></tr></thead><tbody id="recentBookingsBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="tab-a" id="tab-a-rooms" style="display:none;">
+          <div class="eyebrow">QUẢN LÝ PHÒNG</div>
+          <h1 class="pagetitle">Phòng &amp; chi nhánh</h1>
+          <p class="pagesub">Theo dõi trạng thái từng phòng tại mỗi chi nhánh.</p>
+          <div class="toolbar">
+            <select id="aRoomBranch" onchange="renderRoomsAdmin()"><option value="">Tất cả chi nhánh</option></select>
+            <select id="aRoomStatus" onchange="renderRoomsAdmin()"><option value="">Tất cả trạng thái</option><option>Trống</option><option>Đã đặt</option><option>Đang ở</option><option>Bảo trì</option></select>
+            <button class="btn btn-gold" onclick="toast('Demo: mở biểu mẫu thêm phòng mới')">+ Thêm phòng</button>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Phòng</th><th>Hạng phòng</th><th>Chi nhánh</th><th>Giá/đêm</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody id="roomsAdminBody"></tbody>
+          </table></div></div>
+        </section>
+
+        <section class="tab-a" id="tab-a-customers" style="display:none;">
+          <div class="eyebrow">HỒ SƠ</div>
+          <h1 class="pagetitle">Khách hàng</h1>
+          <p class="pagesub">Tìm kiếm trong phạm vi chi nhánh và tạo hồ sơ mới.</p>
+          <div class="card">
+            <div class="toolbar" style="margin-bottom:14px;">
+              <input type="text" placeholder="Tìm tên, mã khách hàng, CCCD..." id="custSearch" oninput="renderCustomers()" style="min-width:280px;">
+              <select id="custBranch" onchange="renderCustomers()"><option value="">Tất cả chi nhánh</option></select>
+            </div>
+            <div class="scrollx"><table>
+              <thead><tr><th>Mã</th><th>Khách hàng</th><th>CCCD</th><th>Chi nhánh</th><th>Phòng đã đặt</th><th></th></tr></thead>
+              <tbody id="customersBody"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <section class="tab-a" id="tab-a-bookings" style="display:none;">
+          <div class="eyebrow">GIAO DỊCH ĐẶT PHÒNG</div>
+          <h1 class="pagetitle">Đặt phòng</h1>
+          <p class="pagesub">Xác nhận, nhận phòng, trả phòng hoặc huỷ đặt phòng. Hiển thị 100 phiếu mới nhất; dùng ô tìm kiếm phía trên (mã phiếu hoặc tên khách) để tìm các phiếu cũ hơn. Khi bật bộ lọc, hệ thống xét trong 500 phiếu mới nhất.</p>
+          <div class="toolbar">
+            <select id="fbStatus" onchange="onBookingFilter()"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="CHECKED_IN">Đã nhận phòng</option><option value="COMPLETED">Đã trả phòng</option><option value="CANCELLED">Đã huỷ</option><option value="NO_SHOW">Không đến</option></select>
+            <select id="fbPay" onchange="onBookingFilter()"><option value="">Tất cả thanh toán</option><option value="UNPAID">Chưa thanh toán</option><option value="PARTIAL">Thanh toán một phần</option><option value="PAID">Đã thanh toán</option></select>
+            <select id="fbBranch" onchange="onBookingFilter()"><option value="">Tất cả chi nhánh</option></select>
+            <button class="btn btn-ghost" onclick="clearBookingFilter()">Xóa lọc</button>
+            <span class="muted" id="liveA" style="font-size:12.5px;"></span>
+          </div>
+          <div class="card"><div class="scrollx"><table>
+            <thead><tr><th>Mã đặt</th><th>Khách hàng</th><th>Phòng</th><th>Nhận / Trả</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody id="bookingsAdminBody"></tbody>
+          </table></div></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- booking modal (customer) -->
+<div class="overlay" id="bookOverlay">
+  <div class="modal">
+    <h2>Giữ chỗ phòng</h2>
+    <div class="mroom" id="modalRoomInfo"></div>
+    <div class="field"><label>Họ và tên</label><input id="bkName" value="" readonly></div>
+    <div class="field"><label>Yêu cầu đặc biệt (không bắt buộc)</label><input id="bkNote" placeholder="Ví dụ: tầng cao, giường đôi"></div>
+    <div class="fieldrow">
+      <div class="field"><label>Ngày nhận phòng</label><input type="date" id="bkIn"></div>
+      <div class="field"><label>Ngày trả phòng</label><input type="date" id="bkOut"></div>
+    </div>
+    <div class="field"><label>Số khách</label><select id="bkGuests"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></div>
+    <div class="modalfoot">
+      <button class="btn btn-ghost" onclick="closeModal()">Huỷ</button>
+      <button class="btn btn-gold" id="btnConfirmBook" onclick="confirmBooking()">Xác nhận đặt phòng</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================================================================
+// HotelCore - giao diện web nối với API Spring Boot (PostgreSQL).
+// Mở qua http://localhost:8080 (cùng địa chỉ với API). Nếu mở thẳng từ tệp, mặc định gọi http://localhost:8080.
+// =====================================================================
+const API_BASE = (new URLSearchParams(location.search)).get("api") || (location.protocol === "file:" ? "http://localhost:8080" : "");
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem("hc_session") || "null"); } catch (e) { session = null; }
+
+let hotels = [], typesApi = [], availableRooms = [], adminRooms = [], adminCustomers = [], adminBookings = [], myBookings = [];
+
+const STYLE_BY_TYPE = { "Phòng Đơn": "don", "Phòng Đôi": "doi", "Phòng Gia đình": "gd", "Suite": "suite", "Standard": "don", "Deluxe": "doi", "Family": "gd" };
+const bedIcon = '<svg width="30" height="30" viewBox="0 0 24 24"><use href="#ic-bed"/></svg>';
+const RES_VN = { PENDING: "Chờ xác nhận", CONFIRMED: "Đã xác nhận", CHECKED_IN: "Đã nhận phòng", COMPLETED: "Đã trả phòng", CANCELLED: "Đã huỷ", NO_SHOW: "Không đến" };
+const PAY_VN = { PAID: "Đã thanh toán", PARTIAL: "Thanh toán một phần", UNPAID: "Chưa thanh toán", NONE: "—" };
+const ROOM_VN = { FREE: "Trống", BOOKED: "Đã đặt", OCCUPIED: "Đang ở", MAINTENANCE: "Bảo trì", INACTIVE: "Ngừng hoạt động" };
+const BADGE = { "Trống": "b-ok", "Đã đặt": "b-warn", "Đang ở": "b-ok", "Bảo trì": "b-bad", "Ngừng hoạt động": "b-bad",
+  "Chờ xác nhận": "b-warn", "Đã xác nhận": "b-warn", "Đã nhận phòng": "b-ok", "Đã trả phòng": "b-ok", "Đã huỷ": "b-bad", "Không đến": "b-bad",
+  "Đã thanh toán": "b-ok", "Thanh toán một phần": "b-warn", "Chưa thanh toán": "b-warn", "—": "b-warn" };
+
+// ---------------- helpers ----------------
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function fmtVND(n) { return Number(n || 0).toLocaleString("vi-VN") + "₫"; }
+function fmtDate(iso) { const d = new Date(iso + "T00:00:00"); return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+function isoLocal(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function badge(label) { return `<span class="badge ${BADGE[label] || "b-warn"}">${esc(label)}</span>`; }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 3200); }
+function initials(name) { const p = String(name || "?").trim().split(/\s+/); return ((p[0] || "")[0] || "") + ((p[p.length - 1] || "")[0] || ""); }
+function $(id) { return document.getElementById(id); }
+
+// Chặn gửi trùng: nếu cùng một yêu cầu ghi (POST/PATCH...) đang chạy thì dùng lại kết quả đó, tránh bấm đúp ra 2 phiếu/2 thông báo
+const inflightApi = new Map();
+function api(method, path, body, extraHeaders) {
+  if (method === "GET") return apiRaw(method, path, body, extraHeaders);
+  const key = method + " " + path + " " + JSON.stringify(body === undefined ? null : body);
+  if (inflightApi.has(key)) return inflightApi.get(key);
+  const p = apiRaw(method, path, body, extraHeaders).finally(() => inflightApi.delete(key));
+  inflightApi.set(key, p); return p;
+}
+async function apiRaw(method, path, body, extraHeaders) {
+  const headers = Object.assign({ "Accept": "application/json" }, extraHeaders || {});
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (session) headers["Authorization"] = "Bearer " + session.token;
+  let res;
+  try { res = await fetch(API_BASE + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw { message: "Không kết nối được máy chủ. Ứng dụng Spring Boot đã chạy chưa?" }; }
+  const text = await res.text(); let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (res.status === 401 && session && path !== "/api/auth/login") { clearSession(); showScreen("login"); throw { message: "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại" }; }
+  if (!res.ok) throw { status: res.status, code: data && data.code, message: (data && data.message) || ("Lỗi " + res.status) };
+  return data;
+}
+function clearSession() { session = null; sessionStorage.removeItem("hc_session"); }
+function fail(e) { toast(e && e.message ? e.message : "Có lỗi xảy ra"); }
+
+// ---------------- đăng nhập và màn hình ----------------
+let loginTab = "khach";
+function setLoginTab(t) {
+  loginTab = t;
+  $("tab-login-khach").classList.toggle("active", t === "khach");
+  $("tab-login-admin").classList.toggle("active", t === "admin");
+  $("loginUser").value = t === "khach" ? "khach1@gmail.com" : "nv2@hoteldt07.vn";
+  $("loginError").style.display = "none";
+}
+async function doLogin(e) {
+  e.preventDefault();
+  const err = $("loginError"); err.style.display = "none";
+  try {
+    const r = await api("POST", "/api/auth/login", { username: $("loginUser").value, password: $("loginPass").value, portal: loginTab });
+    session = r; sessionStorage.setItem("hc_session", JSON.stringify(r));
+    await enterApp();
+  } catch (ex) { err.textContent = ex.message; err.style.display = "block"; }
+  return false;
+}
+async function logout() { try { if (session) await api("POST", "/api/auth/logout"); } catch (e) { /* bỏ qua */ } clearSession(); showScreen("login"); }
+function showScreen(name) {
+  $("screen-login").style.display = name === "login" ? "flex" : "none";
+  $("view-khach").classList.toggle("active", name === "khach");
+  $("view-admin").classList.toggle("active", name === "admin");
+  $("logoutBtn").classList.toggle("show", name !== "login");
+  location.hash = name === "admin" ? "quan-tri" : name === "khach" ? "khach-hang" : "";
+}
+function roleRoom() { return session && session.role === "CUSTOMER" ? "khach" : "admin"; }
+function routeFromHash() {
+  if (!session) { showScreen("login"); return; }
+  const h = location.hash.replace("#", ""), want = roleRoom();
+  showScreen(want === "admin" && h !== "khach-hang" ? "admin" : want);
+}
+window.addEventListener("hashchange", routeFromHash);
+
+async function enterApp() {
+  const name = session.fullName || "";
+  if (session.role === "CUSTOMER") {
+    $("kName").textContent = name; $("kWho").textContent = name; $("kAvatar").textContent = initials(name); $("bkName").value = name;
+  } else {
+    $("aWho").textContent = name; $("aAvatar").textContent = initials(name);
+    $("aRole").textContent = session.role === "ADMIN" ? "Quản trị hệ thống" : session.role === "MANAGER" ? "Quản lý khách sạn" : "Lễ tân";
+  }
+  showScreen(roleRoom());
+  try { await loadCatalog(); } catch (e) { fail(e); }
+  if (session.role === "CUSTOMER") { await refreshCustomer(); } else { await refreshAdmin(); }
+}
+
+// ---------------- tabs ----------------
+document.querySelectorAll(".navitem").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.tab, prefix = tab.startsWith("k-") ? "k" : "a";
+    document.querySelectorAll(`.navitem[data-tab^="${prefix}-"]`).forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(`.tab-${prefix}`).forEach(s => s.style.display = "none");
+    $("tab-" + tab).style.display = "block";
+    if (prefix === "a") $("crumbA").textContent = btn.textContent.trim();
+  });
+});
+document.querySelector('.navitem[data-tab="k-home"]').classList.add("active");
+document.querySelector('.navitem[data-tab="a-overview"]').classList.add("active");
+function goTab(prefix, tab) { document.querySelector(`.navitem[data-tab="${prefix}-${tab}"]`).click(); }
+
+// ---------------- danh mục (chi nhánh, hạng phòng) ----------------
+function fillSelect(id, items, keep) {
+  const sel = $(id); const first = sel.options[0];
+  sel.innerHTML = ""; sel.appendChild(first);
+  items.forEach(it => { const o = document.createElement("option"); o.value = it.value; o.textContent = it.label; sel.appendChild(o); });
+}
+async function loadCatalog() {
+  hotels = await api("GET", "/api/catalog/hotels");
+  typesApi = await api("GET", "/api/catalog/room-types");
+  const hopts = hotels.map(h => ({ value: h.hotelId, label: h.hotelName }));
+  ["qBranch", "fBranch", "aRoomBranch", "custBranch", "fbBranch"].forEach(id => fillSelect(id, hopts));
+  fillSelect("fType", typesApi.map(t => ({ value: t.typeName, label: t.typeName })));
+  $("typeGrid").innerHTML = typesApi.map(t => `
+    <div class="roomcard">
+      <div class="pic ${STYLE_BY_TYPE[t.typeName] || "don"}">${bedIcon}</div>
+      <div class="body">
+        <h3>${esc(t.typeName)}</h3>
+        <div class="meta">${esc(t.description || "")} · ${t.capacity} khách</div>
+        <div class="price">${fmtVND(t.price)} <span>/ đêm</span></div>
+        <div class="footrow"><button class="btn btn-sm" onclick="goTab('k','search');$('fType').value='${esc(t.typeName)}';filterRooms();">Xem phòng trống</button></div>
+      </div>
+    </div>`).join("");
+}
+
+// ---------------- khách hàng: tìm phòng ----------------
+function guestsFrom(v) { const n = parseInt(String(v), 10); return isNaN(n) ? 1 : (String(v).indexOf("3-4") === 0 ? 4 : n); }
+function goSearch() {
+  $("fBranch").value = $("qBranch").value;
+  $("fCheckin").value = $("qCheckin").value || $("fCheckin").value;
+  $("fCheckout").value = $("qCheckout").value || $("fCheckout").value;
+  const g = guestsFrom($("qGuests").value); $("fGuests").value = g >= 4 ? "4" : String(g);
+  goTab("k", "search"); filterRooms();
+}
+async function filterRooms() {
+  const ci = $("fCheckin").value, co = $("fCheckout").value;
+  if (!ci || !co) { toast("Hãy chọn ngày nhận và ngày trả phòng"); return; }
+  const qs = new URLSearchParams({ checkin: ci, checkout: co, guests: $("fGuests").value || "1" });
+  if ($("fBranch").value) qs.set("hotelId", $("fBranch").value);
+  if ($("fType").value) qs.set("type", $("fType").value);
+  try { availableRooms = await api("GET", "/api/rooms/available?" + qs.toString()); renderRoomCards(); }
+  catch (e) { availableRooms = []; renderRoomCards(); fail(e); }
+}
+function renderRoomCards() {
+  const q = ($("homeQuickSearch").value || "").toLowerCase();
+  const list = availableRooms.filter(r => !q || r.code.toLowerCase().includes(q) || r.typeName.toLowerCase().includes(q) || r.hotelName.toLowerCase().includes(q));
+  $("roomGrid").innerHTML = list.length ? list.map(r => `
+    <div class="roomcard">
+      <div class="pic ${STYLE_BY_TYPE[r.typeName] || "don"}">${bedIcon}</div>
+      <div class="body">
+        <h3>${esc(r.code)}</h3>
+        <div class="meta">${esc(r.typeName)} · ${esc(r.hotelName)} · tối đa ${r.capacity} khách</div>
+        <div class="price">${fmtVND(r.price)} <span>/ đêm</span></div>
+        <div class="footrow"><button class="btn btn-gold btn-sm" onclick="openModal(${r.roomId})">Đặt phòng</button></div>
+      </div>
+    </div>`).join("") : `<p class="muted">Không có phòng trống phù hợp bộ lọc trong khoảng ngày này.</p>`;
+}
+
+// ---------------- khách hàng: đặt phòng ----------------
+let activeRoomId = null, bookingKey = null, bookingBusy = false;
+function newKey() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "k" + Date.now() + "-" + Math.random().toString(36).slice(2); }
+function openModal(roomId) {
+  activeRoomId = roomId; bookingKey = newKey();
+  const r = availableRooms.find(x => x.roomId === roomId); if (!r) return;
+  $("modalRoomInfo").textContent = `${r.code} · ${r.typeName} · ${r.hotelName} · ${fmtVND(r.price)}/đêm`;
+  $("bkIn").value = $("fCheckin").value; $("bkOut").value = $("fCheckout").value;
+  const g = Math.min(parseInt($("fGuests").value, 10) || 1, r.capacity); $("bkGuests").value = String(g);
+  $("bkNote").value = "";
+  $("bookOverlay").classList.add("open");
+}
+function closeModal() { $("bookOverlay").classList.remove("open"); }
+async function confirmBooking() {
+  if (bookingBusy) return;                       // đang gửi: bỏ qua lần bấm thứ hai
+  bookingBusy = true; const btn = $("btnConfirmBook"); if (btn) btn.disabled = true;
+  try {
+    const d = await api("POST", "/api/bookings", { roomId: activeRoomId, checkin: $("bkIn").value, checkout: $("bkOut").value,
+      guests: parseInt($("bkGuests").value, 10), specialRequest: $("bkNote").value || null }, { "Idempotency-Key": bookingKey });
+    closeModal(); toast(`Đã giữ chỗ phòng ${d.rooms} — mã đặt ${d.code} (${fmtVND(d.total)})`);
+    await refreshCustomer();
+  } catch (e) { closeModal(); fail(e); await filterRooms().catch(() => {}); }
+  finally { bookingBusy = false; if (btn) btn.disabled = false; }
+}
+
+// ---------------- khách hàng: đặt phòng của tôi ----------------
+async function refreshCustomer() {
+  $("fCheckin").value = $("fCheckin").value || isoLocal(1); $("fCheckout").value = $("fCheckout").value || isoLocal(3);
+  $("qCheckin").value = $("qCheckin").value || isoLocal(1); $("qCheckout").value = $("qCheckout").value || isoLocal(3);
+  try { myBookings = await api("GET", "/api/bookings/mine"); renderMyBookings(); } catch (e) { fail(e); }
+  if ($("fCheckin").value && $("fCheckout").value) await filterRooms();
+}
+function renderMyBookings() {
+  const fs = $("fmStatus").value, mine = myBookings.filter(b => !fs || b.status === fs);
+  $("liveK").textContent = "Hiển thị " + mine.length + (fs ? " / " + myBookings.length : "") + " lượt · tự động cập nhật mỗi 3 giây";
+  $("myBookingsBody").innerHTML = mine.map(b => `
+    <tr><td>${esc(b.code)}</td><td>${esc(b.rooms)}</td><td>${fmtDate(b.checkin)}</td><td>${fmtDate(b.checkout)}</td><td>${fmtVND(b.total)}</td><td>${badge(RES_VN[b.status])}</td>
+    <td>${b.status === "PENDING" || b.status === "CONFIRMED" ? `<button class="btn btn-sm" onclick="changeDates(${b.reservationId},'${esc(b.code)}','${b.checkin}','${b.checkout}')">Đổi ngày</button> <button class="btn btn-sm btn-ghost" onclick="cancelMy(${b.reservationId},'${esc(b.code)}')">Huỷ</button>` : ""}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="muted">${$("fmStatus").value ? "Không có lượt đặt nào phù hợp với bộ lọc." : "Bạn chưa có lượt đặt phòng nào."}</td></tr>`;
+}
+async function cancelMy(id, code) {
+  if (!confirm("Huỷ đặt phòng " + code + "?")) return;
+  try { await api("POST", `/api/bookings/${id}/cancel`, { reason: "Khách huỷ trên web" }); toast(`Đã huỷ đặt phòng ${code}`); await refreshCustomer(); }
+  catch (e) { fail(e); }
+}
+
+// ---------------- quản trị ----------------
+async function refreshAdmin(silent) {
+  try {
+    const q = ($("adminQuickSearch").value || "").trim(), qs = q ? "&q=" + encodeURIComponent(q) : "";
+    const [ov, rooms, cus, bks] = await Promise.all([api("GET", "/api/admin/overview"), api("GET", "/api/admin/rooms"), api("GET", "/api/admin/customers?limit=100" + qs), api("GET", "/api/admin/bookings?limit=" + (bookingFilterActive() ? 500 : 100) + qs)]);
+    adminRooms = rooms; adminCustomers = cus; adminBookings = bks;
+    renderOverview(ov); renderRoomsAdmin(); drawCustomers(); renderBookingsAdmin();
+    liveOk();
+  } catch (e) { if (silent) liveFail(); else fail(e); }
+}
+function renderOverview(ov) {
+  $("kpiGrid").innerHTML = [["Tổng số phòng", ov.totalRooms], ["Phòng trống", ov.freeRooms], ["Đặt phòng đang chờ xử lý", ov.pendingBookings], ["Doanh thu đã thu", fmtVND(ov.revenue)]]
+    .map(([l, n]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  $("branchBody").innerHTML = ov.branches.map(b => `<tr><td>${esc(b.hotelName)}</td><td>${b.rooms}</td><td>${b.freeRooms}</td><td>${b.bookings}</td></tr>`).join("");
+  $("recentBookingsBody").innerHTML = ov.recent.map(b => `<tr><td>${esc(b.code)}</td><td>${esc(b.customerName)}</td><td>${esc(b.rooms)}</td><td>${fmtDate(b.checkin)}</td><td>${badge(RES_VN[b.status])}</td></tr>`).join("");
+}
+function renderRoomsAdmin() {
+  const b = $("aRoomBranch").value, s = $("aRoomStatus").value;
+  const list = adminRooms.filter(r => (!b || String(r.hotelId) === b) && (!s || ROOM_VN[r.status] === s));
+  $("roomsAdminBody").innerHTML = list.map(r => `
+    <tr><td>${esc(r.code)}</td><td>${esc(r.typeName)}</td><td>${esc(r.hotelName)}</td><td>${fmtVND(r.price)}</td><td>${badge(ROOM_VN[r.status])}</td>
+    <td><div class="row-actions">
+      ${r.status === "FREE" || r.status === "BOOKED" ? `<button class="btn btn-sm" onclick="setRoomStatus(${r.roomId},'MAINTENANCE','${esc(r.code)}')">Báo bảo trì</button>` : ""}
+      ${r.status === "MAINTENANCE" || r.status === "INACTIVE" ? `<button class="btn btn-sm btn-gold" onclick="setRoomStatus(${r.roomId},'ACTIVE','${esc(r.code)}')">Mở lại</button>` : ""}
+    </div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Không có phòng phù hợp.</td></tr>`;
+}
+async function setRoomStatus(id, status, code) {
+  try { await api("POST", `/api/admin/rooms/${id}/status`, { status }); toast(`Đã cập nhật ${code} → ${status === "ACTIVE" ? "Hoạt động" : "Bảo trì"}`); await refreshAdmin(); }
+  catch (e) { fail(e); }
+}
+let custTimer = null;
+function renderCustomers() {            // gọi khi gõ tìm kiếm hoặc đổi chi nhánh: hỏi lại máy chủ sau 300ms
+  clearTimeout(custTimer);
+  custTimer = setTimeout(loadCustomers, 300);
+}
+async function loadCustomers() {
+  const q = ($("custSearch").value || "").trim();
+  try { adminCustomers = await api("GET", "/api/admin/customers?limit=100" + (q ? "&q=" + encodeURIComponent(q) : "")); drawCustomers(); } catch (e) { fail(e); }
+}
+function drawCustomers() {
+  const b = $("custBranch").value;
+  const hotelName = b ? (hotels.find(h => String(h.hotelId) === b) || {}).hotelName : "";
+  const list = adminCustomers.filter(c => !hotelName || c.branch === hotelName);
+  $("customersBody").innerHTML = list.map(c => `
+    <tr><td>${esc(c.code)}</td><td>${esc(c.fullName)}</td><td>${esc(c.identity)}</td><td>${esc(c.branch)}</td><td>${esc(c.rooms)}</td>
+    <td><button class="btn btn-sm" onclick="toast('Hồ sơ ${esc(c.fullName)}: ${esc(c.code)}')">Chi tiết</button></td></tr>`).join("")
+    || `<tr><td colspan="6" class="muted">Không tìm thấy khách hàng phù hợp.</td></tr>`;
+}
+function bookingFilterActive() { return !!($("fbStatus").value || $("fbPay").value || $("fbBranch").value); }
+function filteredAdminBookings() {
+  const s = $("fbStatus").value, p = $("fbPay").value, h = $("fbBranch").value;
+  return adminBookings.filter(b => (!s || b.status === s) && (!p || b.paymentStatus === p) && (!h || String(b.hotelId) === h));
+}
+function onBookingFilter() { refreshAdmin(); }
+function clearBookingFilter() { ["fbStatus", "fbPay", "fbBranch"].forEach(id => $(id).value = ""); refreshAdmin(); }
+function renderBookingsAdmin() {
+  const list = filteredAdminBookings();
+  $("liveA").textContent = "Hiển thị " + list.length + (bookingFilterActive() ? " / " + adminBookings.length : "") + " phiếu · tự động cập nhật mỗi 3 giây";
+  $("bookingsAdminBody").innerHTML = list.map(b => {
+    const unpaid = b.status !== "CANCELLED" && b.status !== "COMPLETED" && b.paid < b.payable;
+    let a = "";
+    if (b.status === "PENDING") a = `<button class="btn btn-sm btn-gold" onclick="bookingAct(${b.reservationId},'confirm','${esc(b.code)}')">Xác nhận</button>`;
+    if (b.status === "CONFIRMED") a = `<button class="btn btn-sm btn-gold" onclick="bookingAct(${b.reservationId},'check-in','${esc(b.code)}')">Nhận phòng</button>`;
+    if (b.status === "CHECKED_IN") a = `<button class="btn btn-sm btn-gold" onclick="bookingAct(${b.reservationId},'check-out','${esc(b.code)}')">Trả phòng</button>`;
+    if (unpaid) a += `<button class="btn btn-sm" onclick="bookingAct(${b.reservationId},'pay','${esc(b.code)}')">Thu tiền</button>`;
+    if (b.status === "PENDING" || b.status === "CONFIRMED") a += `<button class="btn btn-sm" onclick="changeDates(${b.reservationId},'${esc(b.code)}','${b.checkin}','${b.checkout}')">Đổi ngày</button>`;
+    if (b.status === "PENDING" || b.status === "CONFIRMED") a += `<button class="btn btn-sm btn-ghost" onclick="cancelAdmin(${b.reservationId},'${esc(b.code)}')">Huỷ</button>`;
+    return `<tr><td>${esc(b.code)}</td><td>${esc(b.customerName)}</td><td>${esc(b.rooms)}</td><td>${fmtDate(b.checkin)} → ${fmtDate(b.checkout)}</td>
+      <td>${badge(PAY_VN[b.paymentStatus])}<div class="muted" style="font-size:11px">${fmtVND(b.paid)} / ${fmtVND(b.payable)}</div></td><td>${badge(RES_VN[b.status])}</td><td><div class="row-actions">${a}</div></td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="muted">${bookingFilterActive() ? "Không có phiếu nào phù hợp với bộ lọc." : "Chưa có phiếu đặt phòng."}</td></tr>`;
+}
+const ACT_VN = { "confirm": "đã xác nhận", "check-in": "đã nhận phòng", "check-out": "đã trả phòng", "pay": "đã thu đủ tiền" };
+async function bookingAct(id, act, code) {
+  try { await api("POST", `/api/admin/bookings/${id}/${act}`, act === "pay" ? {} : undefined); toast(`${code} ${ACT_VN[act]}`); await refreshAdmin(); }
+  catch (e) { fail(e); }
+}
+async function cancelAdmin(id, code) {
+  if (!confirm("Huỷ phiếu " + code + "?")) return;
+  try { await api("POST", `/api/bookings/${id}/cancel`, { reason: "Huỷ bởi nhân viên" }); toast(`Đã huỷ ${code}`); await refreshAdmin(); }
+  catch (e) { fail(e); }
+}
+
+// ---------------- tự động tải lại mỗi 3 giây ----------------
+const LIVE_MS = 3000; let liveBusy = false, liveFails = 0;
+function liveOk() { liveFails = 0; }
+function liveFail() { liveFails++; const t = "Mất kết nối, đang thử lại…"; if ($("liveA")) $("liveA").textContent = t; if ($("liveK")) $("liveK").textContent = t; }
+async function liveCustomer() {
+  try {
+    myBookings = await api("GET", "/api/bookings/mine"); renderMyBookings(); liveOk();
+    if ($("tab-k-search").style.display !== "none" && $("fCheckin").value && $("fCheckout").value) await filterRooms();
+  } catch (e) { liveFail(); }
+}
+async function liveTick() {
+  if (!session || liveBusy || document.hidden) return;
+  if ($("bookOverlay").classList.contains("open")) return;          // đang mở hộp thoại đặt phòng
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;   // đang gõ
+  liveBusy = true;
+  try { if (session.role === "CUSTOMER") await liveCustomer(); else await refreshAdmin(true); }
+  finally { liveBusy = false; }
+}
+setInterval(liveTick, LIVE_MS);
+
+async function changeDates(id, code, ci, co) {   // PATCH /api/bookings/{id}/dates (BR09)
+  const a = prompt("Ngày nhận mới cho " + code + " (yyyy-mm-dd):", ci); if (a === null) return;
+  const b = prompt("Ngày trả mới (yyyy-mm-dd):", co); if (b === null) return;
+  try {
+    const r = await api("PATCH", `/api/bookings/${id}/dates`, { newCheckin: a.trim(), newCheckout: b.trim() });
+    const d = Number(r.priceDifference || 0);
+    toast(code + ": đã đổi ngày" + (d > 0 ? ", phải trả thêm " + fmtVND(d) : d < 0 ? ", giảm " + fmtVND(-d) : ", giá không đổi"));
+    if (session.role === "CUSTOMER") await refreshCustomer(); else await refreshAdmin();
+  } catch (e) { fail(e); }
+}
+let quickTimer = null;
+function onAdminQuickSearch() {          // tìm cả khách hàng lẫn phiếu đặt theo từ khóa ở thanh trên
+  $("custSearch").value = $("adminQuickSearch").value;
+  clearTimeout(quickTimer); quickTimer = setTimeout(refreshAdmin, 350);
+}
+
+// ---------------- ngày và khởi tạo ----------------
+(function paintDates() {
+  const s = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+  $("dateK").textContent = s; $("dateA").textContent = s;
+})();
+(async function init() {
+  if (session) { try { await enterApp(); return; } catch (e) { clearSession(); } }
+  showScreen("login");
+})();
+</script>
+
+</body>
+</html>
