@@ -166,6 +166,7 @@ public class QueryService {
             sql.append(sep).append(Sql.BOOKINGS_COND_SEARCH);
             params.add(like);
             params.add(like);
+            sep = " AND ";
         }
         if (status != null && !status.isBlank()) {
             String st = status.trim().toUpperCase();
